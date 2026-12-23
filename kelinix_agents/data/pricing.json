@@ -1,0 +1,162 @@
+{
+  "currency": "USD",
+  "region": "us-east-1",
+  "collected": "2026-12-22",
+  "note": "List prices for rough estimates only; not a quote. Discounts, free tiers, tax and negotiated rates are ignored. 'page read' means the figure came from a reader-tool extract of the vendor page (stored copies, up to about a week old); 'assumed' means no source was opened and source is an empty string. Re-check before relying on any figure.",
+  "prices": {
+    "nat_gateway_hour": {
+      "value": 0.045,
+      "unit": "USD per gateway-hour",
+      "source": "https://aws.amazon.com/vpc/pricing/",
+      "checked": "page read",
+      "note": "Page example is US East (Ohio); that us-east-1 matches is assumed. Partial hours bill as full hours. Regional NAT gateways charge this per Availability Zone."
+    },
+    "nat_gateway_gb": {
+      "value": 0.045,
+      "unit": "USD per GB processed",
+      "source": "https://aws.amazon.com/vpc/pricing/",
+      "checked": "page read",
+      "note": "Page example is US East (Ohio); that us-east-1 matches is assumed. Standard data transfer charges are extra."
+    },
+    "public_ipv4_hour": {
+      "value": 0.005,
+      "unit": "USD per address-hour",
+      "source": "https://aws.amazon.com/vpc/pricing/",
+      "checked": "page read",
+      "note": "Same rate for in-use and idle addresses in all commercial Regions."
+    },
+    "cloudwatch_logs_ingest_gb": {
+      "value": 0.5,
+      "unit": "USD per GB ingested",
+      "source": "https://aws.amazon.com/cloudwatch/pricing/",
+      "checked": "page read",
+      "note": "US East (N. Virginia) example, after the free 5 GB. Infrequent Access class example is 0.25."
+    },
+    "cloudwatch_logs_storage_gb_month": {
+      "value": 0.03,
+      "unit": "USD per GB-month",
+      "source": "https://aws.amazon.com/cloudwatch/pricing/",
+      "checked": "page read",
+      "note": "US East (N. Virginia) example, after the free 5 GB. Stored size may differ from ingested size, so using ingested GB gives an upper-end estimate."
+    },
+    "s3_standard_gb_month": {
+      "value": 0.023,
+      "unit": "USD per GB-month",
+      "source": "",
+      "checked": "assumed",
+      "note": "Not confirmed: best knowledge of the public us-east-1 on-demand list price. No page was opened, so no source URL is given. First 50 TB tier."
+    },
+    "s3_put_1000": {
+      "value": 0.005,
+      "unit": "USD per 1,000 PUT requests",
+      "source": "",
+      "checked": "assumed",
+      "note": "Not confirmed: best knowledge of the public us-east-1 on-demand list price. No page was opened, so no source URL is given."
+    },
+    "ebs_gp2_gb_month": {
+      "value": 0.1,
+      "unit": "USD per provisioned GB-month",
+      "source": "https://aws.amazon.com/ebs/pricing/",
+      "checked": "page read",
+      "note": "Charged on provisioned size until released. The page's worked example does not name a region; that it applies to us-east-1 is assumed."
+    },
+    "ebs_gp3_gb_month": {
+      "value": 0.08,
+      "unit": "USD per provisioned GB-month",
+      "source": "https://aws.amazon.com/ebs/pricing/",
+      "checked": "page read",
+      "note": "Extra provisioned IOPS and throughput not included. The page's worked example does not name a region; that it applies to us-east-1 is assumed."
+    },
+    "ebs_snapshot_gb_month": {
+      "value": 0.05,
+      "unit": "USD per GB-month",
+      "source": "https://aws.amazon.com/ebs/pricing/",
+      "checked": "page read",
+      "note": "Standard snapshot tier. The page's worked example does not name a region; that it applies to us-east-1 is assumed."
+    },
+    "lambda_request_million": {
+      "value": 0.2,
+      "unit": "USD per million requests",
+      "source": "",
+      "checked": "assumed",
+      "note": "Not confirmed: best knowledge of the public us-east-1 on-demand list price. No page was opened, so no source URL is given."
+    },
+    "lambda_gb_second": {
+      "value": 1.66667e-05,
+      "unit": "USD per GB-second",
+      "source": "",
+      "checked": "assumed",
+      "note": "Not confirmed: best knowledge of the public us-east-1 on-demand list price. No page was opened, so no source URL is given. x86, first tier."
+    },
+    "ec2_t3_medium_hour": {
+      "value": 0.0416,
+      "unit": "USD per instance-hour",
+      "source": "",
+      "checked": "assumed",
+      "note": "Not confirmed: best knowledge of the public us-east-1 on-demand list price. No page was opened, so no source URL is given. Linux."
+    },
+    "ec2_m5_xlarge_hour": {
+      "value": 0.192,
+      "unit": "USD per instance-hour",
+      "source": "",
+      "checked": "assumed",
+      "note": "Not confirmed: best knowledge of the public us-east-1 on-demand list price. No page was opened, so no source URL is given. Linux."
+    },
+    "ec2_m5_2xlarge_hour": {
+      "value": 0.384,
+      "unit": "USD per instance-hour",
+      "source": "",
+      "checked": "assumed",
+      "note": "Not confirmed: best knowledge of the public us-east-1 on-demand list price. No page was opened, so no source URL is given. Linux."
+    },
+    "rds_db_t3_medium_hour": {
+      "value": 0.068,
+      "unit": "USD per instance-hour",
+      "source": "",
+      "checked": "assumed",
+      "note": "Not confirmed: best knowledge of the public us-east-1 on-demand list price. No page was opened, so no source URL is given. MySQL, Single-AZ, storage excluded; other engines differ."
+    },
+    "rds_db_m5_large_hour": {
+      "value": 0.171,
+      "unit": "USD per instance-hour",
+      "source": "",
+      "checked": "assumed",
+      "note": "Not confirmed: best knowledge of the public us-east-1 on-demand list price. No page was opened, so no source URL is given. MySQL, Single-AZ, storage excluded; other engines differ."
+    },
+    "sqs_million": {
+      "value": 0.4,
+      "unit": "USD per million requests",
+      "source": "",
+      "checked": "assumed",
+      "note": "Not confirmed: best knowledge of the public us-east-1 on-demand list price. No page was opened, so no source URL is given. Standard queue, after the free tier."
+    },
+    "llm_input_million_tokens": {
+      "value": 2.0,
+      "unit": "USD per million input tokens",
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "checked": "page read",
+      "note": "Illustrative mid-tier model: Claude Sonnet 5.6 standard (non-batch, uncached) list price. Substitute the model actually used."
+    },
+    "llm_output_million_tokens": {
+      "value": 10.0,
+      "unit": "USD per million output tokens",
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "checked": "page read",
+      "note": "Illustrative mid-tier model: Claude Sonnet 5.6 standard (non-batch, uncached) list price. Substitute the model actually used."
+    },
+    "databricks_dbu_all_purpose": {
+      "value": 0.55,
+      "unit": "USD per DBU",
+      "source": "",
+      "checked": "assumed",
+      "note": "Not confirmed: best knowledge of the public us-east-1 on-demand list price. No page was opened, so no source URL is given. Premium tier, classic compute on AWS. Excludes the separate EC2 charge."
+    },
+    "databricks_dbu_jobs": {
+      "value": 0.15,
+      "unit": "USD per DBU",
+      "source": "",
+      "checked": "assumed",
+      "note": "Not confirmed: best knowledge of the public us-east-1 on-demand list price. No page was opened, so no source URL is given. Premium tier, classic jobs compute on AWS. Excludes the separate EC2 charge."
+    }
+  }
+}

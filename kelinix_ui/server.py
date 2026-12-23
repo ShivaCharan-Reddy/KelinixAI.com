@@ -10,7 +10,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
 
-from .service import Service
+from .service import NotListed, Service
 
 STATIC = Path(__file__).resolve().parent / "static"
 FILES = {"/": ("index.html", "text/html; charset=utf-8"),
@@ -80,7 +80,11 @@ class Handler(BaseHTTPRequestHandler):
                    "/api/propose": self.server.service.propose,
                    "/api/review": self.server.service.review,
                    "/api/decide": self.server.service.decide,
-                   "/api/evaluate": self.server.service.evaluate}
+                   "/api/evaluate": self.server.service.evaluate,
+                   "/api/run": self.server.service.run,
+                   "/api/verdict": self.server.service.verdict,
+                   "/api/proposal": self.server.service.decide_proposal,
+                   "/api/export": self.server.service.export}
         if self.path not in actions and self.path != "/api/stop":
             return self._json(404, {"error": "Not found."})
         length = self.headers.get("Content-Length", "")
@@ -97,6 +101,8 @@ class Handler(BaseHTTPRequestHandler):
                 Thread(target=self.server.shutdown, daemon=True).start()
                 return None
             return self._json(200, actions[self.path](data))
+        except NotListed as err:           # there is nothing by that name to work on
+            return self._json(404, {"error": str(err)})
         except (ValueError, OSError, RecursionError) as err:
             return self._json(400, {"error": str(err) or "The request could not be completed."})
         except Exception:                  # keep serving; details stay in the VS Code panel

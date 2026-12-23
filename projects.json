@@ -1,6 +1,26 @@
 {
   "projects": [
     {
+      "id": "sample-token-app",
+      "name": "Sample AI support app",
+      "path": "samples/token_app",
+      "demo": true,
+      "authorized_by": "Kelinix demo (sample included with this project)",
+      "authorized_on": "2026-12-22",
+      "policy": "samples/costly_policy.json",
+      "changes": []
+    },
+    {
+      "id": "sample-costly-app",
+      "name": "Sample cloud app",
+      "path": "samples/costly_app",
+      "demo": true,
+      "authorized_by": "Kelinix demo (sample included with this project)",
+      "authorized_on": "2026-12-22",
+      "policy": "samples/costly_policy.json",
+      "changes": []
+    },
+    {
       "id": "sample-web-app",
       "name": "Sample web app",
       "path": "samples/vulnerable_app",
@@ -9,9 +29,24 @@
       "authorized_on": "2026-12-22",
       "policy": "samples/policy.json",
       "changes": [
-        {"id": "focused", "name": "Adds the health endpoint and nothing else", "diff": "samples/changes/focused.diff", "intent": "samples/changes/intent.json"},
-        {"id": "overreaching", "name": "Adds the endpoint plus unrelated edits", "diff": "samples/changes/overreaching.diff", "intent": "samples/changes/intent.json"},
-        {"id": "path_escape", "name": "Tries to write outside the project", "diff": "samples/changes/path_escape.diff", "intent": "samples/changes/intent.json"}
+        {
+          "id": "focused",
+          "name": "Adds the health endpoint and nothing else",
+          "diff": "samples/changes/focused.diff",
+          "intent": "samples/changes/intent.json"
+        },
+        {
+          "id": "overreaching",
+          "name": "Adds the endpoint plus unrelated edits",
+          "diff": "samples/changes/overreaching.diff",
+          "intent": "samples/changes/intent.json"
+        },
+        {
+          "id": "path_escape",
+          "name": "Tries to write outside the project",
+          "diff": "samples/changes/path_escape.diff",
+          "intent": "samples/changes/intent.json"
+        }
       ]
     },
     {

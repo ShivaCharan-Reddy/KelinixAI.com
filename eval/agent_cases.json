@@ -1,0 +1,566 @@
+{
+ "note": "Written by one AI reviewer from the contract and rule names, before reading the rule code. Labels frozen before the first run. Not evidence of real-world accuracy.",
+ "cases": [
+  {
+   "id": "log-01",
+   "files": {
+    "infra/main.tf": "resource \"aws_cloudwatch_log_group\" \"api\" {\n  name = \"/ecs/api\"\n  tags = { team = \"core\" }\n}\n"
+   },
+   "rule": "COST-LOG-RETENTION",
+   "expected": true,
+   "note": "no retention set"
+  },
+  {
+   "id": "log-02",
+   "files": {
+    "infra/main.tf": "resource \"aws_cloudwatch_log_group\" \"api\" {\n  name              = \"/ecs/api\"\n  retention_in_days = 0\n}\n"
+   },
+   "rule": "COST-LOG-RETENTION",
+   "expected": true,
+   "note": "0 means never expire"
+  },
+  {
+   "id": "log-03",
+   "files": {
+    "infra/main.tf": "resource \"aws_cloudwatch_log_group\" \"api\" {\n  name              = \"/ecs/api\"\n  retention_in_days = var.log_days\n}\n",
+    "infra/variables.tf": "variable \"log_days\" {\n  type = number\n  default = 14\n}\n"
+   },
+   "rule": "COST-LOG-RETENTION",
+   "expected": false,
+   "note": "value from a variable in another file"
+  },
+  {
+   "id": "log-04",
+   "files": {
+    "infra/main.tf": "locals {\n  keep = 30\n}\nresource \"aws_cloudwatch_log_group\" \"workers\" {\n  for_each          = toset([\"a\", \"b\"])\n  name              = \"/app/${each.key}\"\n  retention_in_days = local.keep\n}\n"
+   },
+   "rule": "COST-LOG-RETENTION",
+   "expected": false,
+   "note": "value from a local, for_each"
+  },
+  {
+   "id": "log-05",
+   "files": {
+    "infra/main.tf": "resource \"aws_cloudwatch_log_group\" \"api\" {\n  name              = \"/ecs/api\"\n  # retention_in_days = 30\n}\n"
+   },
+   "rule": "COST-LOG-RETENTION",
+   "expected": true,
+   "note": "retention only in a comment"
+  },
+  {
+   "id": "s3-01",
+   "files": {
+    "infra/main.tf": "resource \"aws_s3_bucket\" \"data\" {\n  bucket = \"acme-data\"\n}\nresource \"aws_s3_bucket_versioning\" \"data\" {\n  bucket = aws_s3_bucket.data.id\n  versioning_configuration {\n    status = \"Enabled\"\n  }\n}\n"
+   },
+   "rule": "COST-S3-LIFECYCLE",
+   "expected": true,
+   "note": "versioned, no lifecycle"
+  },
+  {
+   "id": "s3-02",
+   "files": {
+    "infra/main.tf": "resource \"aws_s3_bucket\" \"data\" {\n  bucket = \"acme-data\"\n}\nresource \"aws_s3_bucket_versioning\" \"data\" {\n  bucket = aws_s3_bucket.data.id\n  versioning_configuration {\n    status = \"Enabled\"\n  }\n}\n",
+    "infra/lifecycle.tf": "resource \"aws_s3_bucket_lifecycle_configuration\" \"data\" {\n  bucket = aws_s3_bucket.data.id\n  rule {\n    id     = \"old\"\n    status = \"Enabled\"\n    filter {}\n    noncurrent_version_expiration {\n      noncurrent_days = 30\n    }\n    abort_incomplete_multipart_upload {\n      days_after_initiation = 7\n    }\n  }\n}\n"
+   },
+   "rule": "COST-S3-LIFECYCLE",
+   "expected": false,
+   "note": "lifecycle in another file"
+  },
+  {
+   "id": "s3-03",
+   "files": {
+    "infra/main.tf": "resource \"aws_s3_bucket\" \"data\" {\n  bucket = \"acme-data\"\n}\nresource \"aws_s3_bucket_versioning\" \"data\" {\n  bucket = aws_s3_bucket.data.id\n  versioning_configuration {\n    status = \"Enabled\"\n  }\n}\nresource \"aws_s3_bucket_lifecycle_configuration\" \"data\" {\n  bucket = aws_s3_bucket.data.id\n  rule {\n    id     = \"old\"\n    status = \"Disabled\"\n    filter {}\n    noncurrent_version_expiration {\n      noncurrent_days = 30\n    }\n  }\n}\n"
+   },
+   "rule": "COST-S3-LIFECYCLE",
+   "expected": true,
+   "note": "the only lifecycle rule is disabled"
+  },
+  {
+   "id": "s3-04",
+   "files": {
+    "infra/main.tf": "resource \"aws_s3_bucket\" \"data\" {\n  bucket = \"acme-data\"\n}\nresource \"aws_s3_bucket_versioning\" \"data\" {\n  bucket = aws_s3_bucket.data.id\n  versioning_configuration {\n    status = \"Enabled\"\n  }\n}\nresource \"aws_s3_bucket_lifecycle_configuration\" \"data\" {\n  bucket = aws_s3_bucket.data.id\n  rule {\n    id     = \"expire\"\n    status = \"Enabled\"\n    filter {}\n    expiration {\n      days = 30\n    }\n  }\n}\n"
+   },
+   "rule": "COST-S3-LIFECYCLE",
+   "expected": true,
+   "note": "expiration on a versioned bucket only adds delete markers; old versions stay"
+  },
+  {
+   "id": "s3-05",
+   "files": {
+    "infra/main.tf": "resource \"aws_s3_bucket\" \"data\" {\n  bucket = \"acme-data\"\n  versioning {\n    enabled = true\n  }\n  lifecycle_rule {\n    enabled = true\n    noncurrent_version_expiration {\n      days = 30\n    }\n    abort_incomplete_multipart_upload_days = 7\n  }\n}\n"
+   },
+   "rule": "COST-S3-LIFECYCLE",
+   "expected": false,
+   "note": "older inline provider v3 syntax"
+  },
+  {
+   "id": "gp2-01",
+   "files": {
+    "infra/main.tf": "resource \"aws_instance\" \"app\" {\n  ami = \"ami-1\"\n  instance_type = \"t3.large\"\n  ebs_block_device {\n    device_name = \"/dev/sdf\"\n    volume_type = \"gp2\"\n    volume_size = 300\n  }\n}\n"
+   },
+   "rule": "COST-EBS-GP2",
+   "expected": true,
+   "note": "gp2 in an attached device block"
+  },
+  {
+   "id": "gp2-02",
+   "files": {
+    "infra/main.tf": "resource \"aws_ebs_volume\" \"d\" {\n  availability_zone = \"eu-west-1a\"\n  size = 100\n  type = \"gp3\"\n  tags = { note = \"was gp2\" }\n}\nresource \"aws_volume_attachment\" \"d\" {\n  device_name = \"/dev/sdf\"\n  volume_id = aws_ebs_volume.d.id\n  instance_id = \"i-1\"\n}\n"
+   },
+   "rule": "COST-EBS-GP2",
+   "expected": false,
+   "note": "gp2 appears only in a tag"
+  },
+  {
+   "id": "gp2-03",
+   "files": {
+    "infra/main.tf": "variable \"disk\" {\n  default = \"gp2\"\n}\nresource \"aws_ebs_volume\" \"d\" {\n  availability_zone = \"eu-west-1a\"\n  size = 100\n  type = var.disk\n}\n"
+   },
+   "rule": "COST-EBS-GP2",
+   "expected": true,
+   "note": "gp2 through a variable default"
+  },
+  {
+   "id": "ebs-01",
+   "files": {
+    "infra/main.tf": "resource \"aws_ebs_volume\" \"old\" {\n  availability_zone = \"us-east-1a\"\n  size = 250\n  type = \"gp3\"\n}\n"
+   },
+   "rule": "COST-EBS-UNATTACHED",
+   "expected": true,
+   "note": "no attachment"
+  },
+  {
+   "id": "ebs-02",
+   "files": {
+    "infra/main.tf": "resource \"aws_ebs_volume\" \"db\" {\n  count = 2\n  availability_zone = \"us-east-1a\"\n  size = 250\n  type = \"gp3\"\n}\n",
+    "infra/attach.tf": "resource \"aws_volume_attachment\" \"db\" {\n  count = 2\n  device_name = \"/dev/sdf\"\n  volume_id = aws_ebs_volume.db[count.index].id\n  instance_id = \"i-0${count.index}\"\n}\n"
+   },
+   "rule": "COST-EBS-UNATTACHED",
+   "expected": false,
+   "note": "attached in another file with an index"
+  },
+  {
+   "id": "ebs-03",
+   "files": {
+    "infra/main.tf": "resource \"aws_ebs_volume\" \"db\" {\n  availability_zone = \"us-east-1a\"\n  size = 250\n  type = \"gp3\"\n}\nmodule \"attach\" {\n  source = \"./modules/attach\"\n  volume_id = aws_ebs_volume.db.id\n}\n",
+    "infra/modules/attach/main.tf": "variable \"volume_id\" {}\nresource \"aws_volume_attachment\" \"this\" {\n  device_name = \"/dev/sdf\"\n  volume_id = var.volume_id\n  instance_id = \"i-1\"\n}\n"
+   },
+   "rule": "COST-EBS-UNATTACHED",
+   "expected": false,
+   "note": "attached through a module"
+  },
+  {
+   "id": "nat-01",
+   "files": {
+    "infra/main.tf": "resource \"aws_nat_gateway\" \"az\" {\n  count = 3\n  allocation_id = aws_eip.nat[count.index].id\n  subnet_id = aws_subnet.public[count.index].id\n}\n"
+   },
+   "rule": "COST-NAT",
+   "expected": true,
+   "note": "three gateways"
+  },
+  {
+   "id": "nat-02",
+   "files": {
+    "infra/main.tf": "# resource \"aws_nat_gateway\" \"main\" {}\n/* resource \"aws_nat_gateway\" \"b\" {\n  subnet_id = \"x\"\n} */\ndata \"aws_nat_gateway\" \"shared\" {\n  id = \"nat-1\"\n}\n"
+   },
+   "rule": "COST-NAT",
+   "expected": false,
+   "note": "commented out, plus a data lookup"
+  },
+  {
+   "id": "ec2-01",
+   "files": {
+    "infra/main.tf": "resource \"aws_instance\" \"dev\" {\n  ami = \"ami-1\"\n  instance_type = \"m5.xlarge\"\n  tags = {\n    Environment = \"dev\"\n  }\n}\n"
+   },
+   "rule": "COST-INSTANCE-ALWAYS-ON",
+   "expected": true,
+   "note": "dev machine, no schedule"
+  },
+  {
+   "id": "ec2-02",
+   "files": {
+    "infra/main.tf": "resource \"aws_instance\" \"web\" {\n  ami = \"ami-1\"\n  instance_type = \"m5.xlarge\"\n  tags = {\n    Name = \"device-api\"\n    Environment = \"production\"\n  }\n}\n"
+   },
+   "rule": "COST-INSTANCE-ALWAYS-ON",
+   "expected": false,
+   "note": "production; the name contains the letters dev"
+  },
+  {
+   "id": "ec2-03",
+   "files": {
+    "infra/main.tf": "resource \"aws_instance\" \"dev\" {\n  ami = \"ami-1\"\n  instance_type = \"m5.xlarge\"\n  tags = {\n    Environment = \"dev\"\n  }\n}\n",
+    "infra/schedule.tf": "resource \"aws_scheduler_schedule\" \"stop_dev\" {\n  name = \"stop-dev\"\n  schedule_expression = \"cron(0 19 ? * MON-FRI *)\"\n  flexible_time_window {\n    mode = \"OFF\"\n  }\n  target {\n    arn = \"arn:aws:scheduler:::aws-sdk:ec2:stopInstances\"\n    role_arn = \"arn:aws:iam::123456789012:role/s\"\n    input = jsonencode({ InstanceIds = [aws_instance.dev.id] })\n  }\n}\n"
+   },
+   "rule": "COST-INSTANCE-ALWAYS-ON",
+   "expected": false,
+   "note": "stop schedule in another file"
+  },
+  {
+   "id": "asg-01",
+   "files": {
+    "infra/main.tf": "resource \"aws_autoscaling_group\" \"w\" {\n  min_size = 1\n  desired_capacity = 2\n  max_size = 150\n}\n"
+   },
+   "rule": "COST-ASG-CEILING",
+   "expected": true,
+   "note": "75 times desired"
+  },
+  {
+   "id": "asg-02",
+   "files": {
+    "infra/main.tf": "resource \"aws_autoscaling_group\" \"w\" {\n  min_size = 2\n  desired_capacity = 4\n  max_size = 8\n}\n"
+   },
+   "rule": "COST-ASG-CEILING",
+   "expected": false,
+   "note": "ordinary headroom"
+  },
+  {
+   "id": "asg-03",
+   "files": {
+    "infra/main.tf": "variable \"max\" {\n  default = 300\n}\nresource \"aws_autoscaling_group\" \"w\" {\n  min_size = 1\n  desired_capacity = 1\n  max_size = var.max\n}\n"
+   },
+   "rule": "COST-ASG-CEILING",
+   "expected": true,
+   "note": "ceiling through a default"
+  },
+  {
+   "id": "dbx-01",
+   "files": {
+    "infra/main.tf": "resource \"databricks_cluster\" \"shared\" {\n  cluster_name = \"shared\"\n  spark_version = \"15.4.x-scala2.12\"\n  node_type_id = \"i3.xlarge\"\n  num_workers = 6\n  autotermination_minutes = 0\n}\n"
+   },
+   "rule": "COST-DATABRICKS-AUTOTERMINATION",
+   "expected": true,
+   "note": "never stops"
+  },
+  {
+   "id": "dbx-02",
+   "files": {
+    "infra/main.tf": "resource \"databricks_job\" \"etl\" {\n  name = \"etl\"\n  job_cluster {\n    job_cluster_key = \"main\"\n    new_cluster {\n      spark_version = \"15.4.x-scala2.12\"\n      node_type_id = \"i3.xlarge\"\n      num_workers = 4\n    }\n  }\n}\n"
+   },
+   "rule": "COST-DATABRICKS-AUTOTERMINATION",
+   "expected": false,
+   "note": "job clusters end with the job"
+  },
+  {
+   "id": "dbx-03",
+   "files": {
+    "infra/main.tf": "resource \"databricks_cluster\" \"shared\" {\n  cluster_name = \"shared\"\n  spark_version = \"15.4.x-scala2.12\"\n  node_type_id = \"i3.xlarge\"\n  num_workers = 6\n  autotermination_minutes = var.idle_minutes\n}\n",
+    "infra/variables.tf": "variable \"idle_minutes\" {\n  type = number\n  default = 20\n}\n"
+   },
+   "rule": "COST-DATABRICKS-AUTOTERMINATION",
+   "expected": false,
+   "note": "set through a variable"
+  },
+  {
+   "id": "lam-01",
+   "files": {
+    "infra/main.tf": "resource \"aws_lambda_function\" \"f\" {\n  function_name = \"f\"\n  handler = \"a.h\"\n  runtime = \"python3.12\"\n  filename = \"a.zip\"\n  role = \"r\"\n  memory_size = 10240\n  timeout = 900\n}\n"
+   },
+   "rule": "COST-LAMBDA-MEMORY-TIMEOUT",
+   "expected": true,
+   "note": "maximum memory and time"
+  },
+  {
+   "id": "lam-02",
+   "files": {
+    "infra/main.tf": "resource \"aws_lambda_function\" \"f\" {\n  function_name = \"f\"\n  handler = \"a.h\"\n  runtime = \"python3.12\"\n  filename = \"a.zip\"\n  role = \"r\"\n  memory_size = 256\n  timeout = 900\n}\n"
+   },
+   "rule": "COST-LAMBDA-MEMORY-TIMEOUT",
+   "expected": false,
+   "note": "long timeout with small memory"
+  },
+  {
+   "id": "bud-01",
+   "files": {
+    "infra/main.tf": "resource \"aws_instance\" \"web\" {\n  ami = \"ami-1\"\n  instance_type = \"t3.small\"\n}\n"
+   },
+   "rule": "COST-NO-BUDGET",
+   "expected": true,
+   "note": "no budget at all"
+  },
+  {
+   "id": "bud-02",
+   "files": {
+    "infra/main.tf": "resource \"aws_instance\" \"web\" {\n  ami = \"ami-1\"\n  instance_type = \"t3.small\"\n}\n",
+    "infra/modules/guard/main.tf": "resource \"aws_budgets_budget\" \"all\" {\n  name = \"all\"\n  budget_type = \"COST\"\n  limit_amount = \"500\"\n  limit_unit = \"USD\"\n  time_unit = \"MONTHLY\"\n  notification {\n    comparison_operator = \"GREATER_THAN\"\n    threshold = 80\n    threshold_type = \"PERCENTAGE\"\n    notification_type = \"FORECASTED\"\n    subscriber_email_addresses = [\"ops@example.com\"]\n  }\n}\n"
+   },
+   "rule": "COST-NO-BUDGET",
+   "expected": false,
+   "note": "budget in a module"
+  },
+  {
+   "id": "bud-03",
+   "files": {
+    "infra/main.tf": "resource \"azurerm_linux_virtual_machine\" \"vm\" {\n  name = \"vm\"\n  size = \"Standard_D4s_v5\"\n}\nresource \"azurerm_consumption_budget_subscription\" \"b\" {\n  name = \"monthly\"\n  amount = 1000\n  time_grain = \"Monthly\"\n}\n"
+   },
+   "rule": "COST-NO-BUDGET",
+   "expected": false,
+   "note": "Azure budget present"
+  },
+  {
+   "id": "loop-01",
+   "files": {
+    "app/jobs.py": "import boto3\n\nsqs = boto3.client(\"sqs\")\n\n\ndef publish(url, items):\n    for item in items:\n        sqs.send_message(QueueUrl=url, MessageBody=item)\n"
+   },
+   "rule": "PERF-CALL-IN-LOOP",
+   "expected": true,
+   "note": "one SQS call per item; batch exists"
+  },
+  {
+   "id": "loop-02",
+   "files": {
+    "app/jobs.py": "import boto3\n\nusers = boto3.resource(\"dynamodb\").Table(\"users\")\n\n\ndef names(ids):\n    return [users.get_item(Key={\"id\": i})[\"Item\"][\"name\"] for i in ids]\n"
+   },
+   "rule": "PERF-CALL-IN-LOOP",
+   "expected": true,
+   "note": "per-item read inside a comprehension"
+  },
+  {
+   "id": "loop-03",
+   "files": {
+    "app/jobs.py": "import boto3\n\ns3 = boto3.client(\"s3\")\n\n\ndef keys(bucket):\n    out = []\n    for page in s3.get_paginator(\"list_objects_v2\").paginate(Bucket=bucket):\n        out.extend(o[\"Key\"] for o in page.get(\"Contents\", []))\n    return out\n"
+   },
+   "rule": "PERF-CALL-IN-LOOP",
+   "expected": false,
+   "note": "paginator is the right pattern"
+  },
+  {
+   "id": "loop-04",
+   "files": {
+    "app/jobs.py": "import boto3\n\ntable = boto3.resource(\"dynamodb\").Table(\"t\")\n\n\ndef save(rows):\n    with table.batch_writer() as batch:\n        for row in rows:\n            batch.put_item(Item=row)\n"
+   },
+   "rule": "PERF-CALL-IN-LOOP",
+   "expected": false,
+   "note": "already batched by batch_writer"
+  },
+  {
+   "id": "loop-05",
+   "files": {
+    "app/jobs.py": "import sqlite3\n\n\ndef totals(conn, order_ids):\n    out = {}\n    cur = conn.cursor()\n    for oid in order_ids:\n        cur.execute(\"SELECT total FROM orders WHERE id = ?\", (oid,))\n        out[oid] = cur.fetchone()[0]\n    return out\n"
+   },
+   "rule": "PERF-CALL-IN-LOOP",
+   "expected": true,
+   "note": "one query per row"
+  },
+  {
+   "id": "loop-06",
+   "files": {
+    "app/jobs.py": "def lookup(cache, ids):\n    out = []\n    for i in ids:\n        out.append(cache.get(i))\n    return out\n"
+   },
+   "rule": "PERF-CALL-IN-LOOP",
+   "expected": false,
+   "note": "plain dictionary lookups"
+  },
+  {
+   "id": "ret-01",
+   "files": {
+    "app/jobs.py": "import time\nimport requests\n\n\ndef fetch(url):\n    while True:\n        try:\n            return requests.get(url, timeout=5).json()\n        except Exception:\n            time.sleep(1)\n"
+   },
+   "rule": "REL-UNBOUNDED-RETRY",
+   "expected": true,
+   "note": "sleeps, but never gives up"
+  },
+  {
+   "id": "ret-02",
+   "files": {
+    "app/jobs.py": "import time\nimport requests\n\n\ndef fetch(url):\n    attempt = 0\n    while True:\n        try:\n            return requests.get(url, timeout=5).json()\n        except requests.RequestException:\n            attempt += 1\n            if attempt >= 5:\n                raise\n            time.sleep(2 ** attempt)\n"
+   },
+   "rule": "REL-UNBOUNDED-RETRY",
+   "expected": false,
+   "note": "while True with a real limit"
+  },
+  {
+   "id": "ret-03",
+   "files": {
+    "app/jobs.py": "import queue\n\n\ndef worker(q, handle):\n    while True:\n        try:\n            item = q.get(timeout=1)\n        except queue.Empty:\n            break\n        handle(item)\n"
+   },
+   "rule": "REL-UNBOUNDED-RETRY",
+   "expected": false,
+   "note": "ends when the queue is empty"
+  },
+  {
+   "id": "ret-04",
+   "files": {
+    "app/jobs.py": "from tenacity import retry, wait_fixed\nimport requests\n\n\n@retry(wait=wait_fixed(2))\ndef fetch(url):\n    return requests.get(url, timeout=5).json()\n"
+   },
+   "rule": "REL-UNBOUNDED-RETRY",
+   "expected": true,
+   "note": "tenacity retries forever when no stop is given"
+  },
+  {
+   "id": "tmo-01",
+   "files": {
+    "app/jobs.py": "import requests\n\nsession = requests.Session()\n\n\ndef fetch(url):\n    return session.get(url).json()\n"
+   },
+   "rule": "REL-NO-TIMEOUT",
+   "expected": true,
+   "note": "a session has no default timeout"
+  },
+  {
+   "id": "tmo-02",
+   "files": {
+    "app/jobs.py": "import httpx\n\n\ndef fetch(url):\n    return httpx.get(url).json()\n"
+   },
+   "rule": "REL-NO-TIMEOUT",
+   "expected": false,
+   "note": "httpx has a 5 second default"
+  },
+  {
+   "id": "tmo-03",
+   "files": {
+    "app/jobs.py": "import requests\n\nOPTIONS = {\"timeout\": 10}\n\n\ndef fetch(url):\n    return requests.get(url, **OPTIONS).json()\n"
+   },
+   "rule": "REL-NO-TIMEOUT",
+   "expected": false,
+   "note": "timeout passed through keyword arguments"
+  },
+  {
+   "id": "tmo-04",
+   "files": {
+    "app/jobs.py": "from urllib.request import urlopen\n\n\ndef fetch(url):\n    return urlopen(url).read()\n"
+   },
+   "rule": "REL-NO-TIMEOUT",
+   "expected": true,
+   "note": "urlopen without a timeout"
+  },
+  {
+   "id": "cap-01",
+   "files": {
+    "app/jobs.py": "from openai import OpenAI\n\nclient = OpenAI()\n\n\ndef ask(text):\n    return client.responses.create(model=\"gpt-4.1\", input=text).output_text\n"
+   },
+   "rule": "COST-LLM-NO-OUTPUT-CAP",
+   "expected": true,
+   "note": "Responses API without max_output_tokens"
+  },
+  {
+   "id": "cap-02",
+   "files": {
+    "app/jobs.py": "import anthropic\n\nclient = anthropic.Anthropic()\n\n\ndef ask(text):\n    return client.messages.create(\n        model=\"claude-sonnet-4-5\",\n        max_tokens=500,\n        messages=[{\"role\": \"user\", \"content\": text}],\n    )\n"
+   },
+   "rule": "COST-LLM-NO-OUTPUT-CAP",
+   "expected": false,
+   "note": "cap set (and required by this SDK)"
+  },
+  {
+   "id": "cap-03",
+   "files": {
+    "app/jobs.py": "from openai import OpenAI\n\nclient = OpenAI()\nSETTINGS = {\"model\": \"gpt-4o\", \"max_completion_tokens\": 400}\n\n\ndef ask(text):\n    return client.chat.completions.create(messages=[{\"role\": \"user\", \"content\": text}], **SETTINGS)\n"
+   },
+   "rule": "COST-LLM-NO-OUTPUT-CAP",
+   "expected": false,
+   "note": "cap passed through a dictionary"
+  },
+  {
+   "id": "agent-01",
+   "files": {
+    "app/jobs.py": "from openai import OpenAI\n\nclient = OpenAI()\n\n\ndef ask(messages):\n    return client.chat.completions.create(model=\"gpt-4o\", messages=messages, max_tokens=300).choices[0].message\n\n\ndef run(messages, tools):\n    while True:\n        reply = ask(messages)\n        messages.append(reply)\n        if not reply.tool_calls:\n            return reply.content\n        for call in reply.tool_calls:\n            messages.append({\"role\": \"tool\", \"tool_call_id\": call.id, \"content\": tools(call)})\n"
+   },
+   "rule": "COST-LLM-UNBOUNDED-LOOP",
+   "expected": true,
+   "note": "agent loop ends only when the model decides"
+  },
+  {
+   "id": "agent-02",
+   "files": {
+    "app/jobs.py": "from openai import OpenAI\n\nclient = OpenAI()\n\n\ndef ask(messages):\n    return client.chat.completions.create(model=\"gpt-4o\", messages=messages, max_tokens=300).choices[0].message\n\n\ndef run(messages, tools):\n    for _ in range(8):\n        reply = ask(messages)\n        messages.append(reply)\n        if not reply.tool_calls:\n            return reply.content\n    raise RuntimeError(\"too many steps\")\n"
+   },
+   "rule": "COST-LLM-UNBOUNDED-LOOP",
+   "expected": false,
+   "note": "at most eight steps"
+  },
+  {
+   "id": "agent-03",
+   "files": {
+    "app/jobs.py": "from openai import OpenAI\n\nclient = OpenAI()\n\n\ndef ask(messages):\n    return client.chat.completions.create(model=\"gpt-4o\", messages=messages, max_tokens=300).choices[0].message\n\n\ndef run(messages):\n    steps = 0\n    while steps < 10:\n        reply = ask(messages)\n        steps += 1\n        if \"DONE\" in reply.content:\n            break\n    return messages\n"
+   },
+   "rule": "COST-LLM-UNBOUNDED-LOOP",
+   "expected": false,
+   "note": "while loop with a step counter"
+  },
+  {
+   "id": "dup-01",
+   "files": {
+    "prompts/support.txt": "You answer billing questions.\nNever reveal internal account notes.\nKeep the answer under 100 words.\nUse a friendly tone.\nNever reveal internal account notes.\n"
+   },
+   "rule": "PROMPT-DUPLICATE",
+   "expected": true,
+   "note": "exact repeat"
+  },
+  {
+   "id": "dup-02",
+   "files": {
+    "prompts/support.txt": "You answer billing questions.\nAlways reply in the language the customer used.\nKeep the answer under 100 words.\nPlease make sure to always reply in the language the customer used.\n"
+   },
+   "rule": "PROMPT-DUPLICATE",
+   "expected": true,
+   "note": "same instruction with polite padding"
+  },
+  {
+   "id": "dup-03",
+   "files": {
+    "prompts/extract.txt": "Extract fields from the invoice.\nReturn the invoice date in ISO format.\nReturn the due date in ISO format.\nDo not include the supplier address.\nDo include the customer address.\n"
+   },
+   "rule": "PROMPT-DUPLICATE",
+   "expected": false,
+   "note": "similar wording, different instructions"
+  },
+  {
+   "id": "dup-04",
+   "files": {
+    "prompts/route.txt": "Classify the ticket.\nIf the amount is above 100 dollars, answer REVIEW.\nIf the amount is above 1000 dollars, answer ESCALATE.\nIf the customer is angry, answer ESCALATE.\nIf the customer is not angry, answer NORMAL.\n"
+   },
+   "rule": "PROMPT-DUPLICATE",
+   "expected": false,
+   "note": "thresholds and a negation differ"
+  },
+  {
+   "id": "trig-01",
+   "files": {
+    "infra/main.tf": "resource \"aws_s3_bucket\" \"inbox\" {\n  bucket = \"acme-inbox\"\n}\nresource \"aws_lambda_function\" \"resize\" {\n  function_name = \"resize\"\n  handler = \"resize.main\"\n  runtime = \"python3.12\"\n  filename = \"b.zip\"\n  role = \"r\"\n  environment {\n    variables = {\n      OUT = aws_s3_bucket.inbox.bucket\n    }\n  }\n}\nresource \"aws_s3_bucket_notification\" \"n\" {\n  bucket = aws_s3_bucket.inbox.id\n  lambda_function {\n    lambda_function_arn = aws_lambda_function.resize.arn\n    events = [\"s3:ObjectCreated:*\"]\n  }\n}\n",
+    "src/resize.py": "import os\n\nimport boto3\n\ns3 = boto3.client(\"s3\")\n\n\ndef main(event, context):\n    for r in event[\"Records\"]:\n        key = r[\"s3\"][\"object\"][\"key\"]\n        save(key, b\"x\")\n\n\ndef save(key, body):\n    s3.put_object(Bucket=os.environ[\"OUT\"], Key=key + \".thumb\", Body=body)\n"
+   },
+   "rule": "LOOP-TRIGGER",
+   "expected": true,
+   "note": "writes back through a helper"
+  },
+  {
+   "id": "trig-02",
+   "files": {
+    "infra/main.tf": "resource \"aws_s3_bucket\" \"inbox\" {\n  bucket = \"acme-inbox\"\n}\nresource \"aws_lambda_function\" \"resize\" {\n  function_name = \"resize\"\n  handler = \"resize.main\"\n  runtime = \"python3.12\"\n  filename = \"b.zip\"\n  role = \"r\"\n  environment {\n    variables = {\n      OUT = aws_s3_bucket.inbox.bucket\n    }\n  }\n}\nresource \"aws_s3_bucket_notification\" \"n\" {\n  bucket = aws_s3_bucket.inbox.id\n  lambda_function {\n    lambda_function_arn = aws_lambda_function.resize.arn\n    events = [\"s3:ObjectCreated:*\"]\n    filter_prefix = \"incoming/\"\n  }\n}\n",
+    "src/resize.py": "import os\n\nimport boto3\n\ns3 = boto3.client(\"s3\")\n\n\ndef main(event, context):\n    for r in event[\"Records\"]:\n        key = r[\"s3\"][\"object\"][\"key\"]\n        save(key, b\"x\")\n\n\ndef save(key, body):\n    s3.put_object(Bucket=os.environ[\"OUT\"], Key=\"thumbs/\" + key, Body=body)\n"
+   },
+   "rule": "LOOP-TRIGGER",
+   "expected": false,
+   "note": "filter prefix excludes the output"
+  },
+  {
+   "id": "trig-03",
+   "files": {
+    "infra/main.tf": "resource \"aws_s3_bucket\" \"inbox\" {\n  bucket = \"acme-inbox\"\n}\nresource \"aws_s3_bucket\" \"thumbs\" {\n  bucket = \"acme-thumbs\"\n}\nresource \"aws_lambda_function\" \"resize\" {\n  function_name = \"resize\"\n  handler = \"resize.main\"\n  runtime = \"python3.12\"\n  filename = \"b.zip\"\n  role = \"r\"\n  environment {\n    variables = {\n      OUT = aws_s3_bucket.thumbs.bucket\n    }\n  }\n}\nresource \"aws_s3_bucket_notification\" \"n\" {\n  bucket = aws_s3_bucket.inbox.id\n  lambda_function {\n    lambda_function_arn = aws_lambda_function.resize.arn\n    events = [\"s3:ObjectCreated:*\"]\n  }\n}\n",
+    "src/resize.py": "import os\n\nimport boto3\n\ns3 = boto3.client(\"s3\")\n\n\ndef main(event, context):\n    for r in event[\"Records\"]:\n        key = r[\"s3\"][\"object\"][\"key\"]\n        save(key, b\"x\")\n\n\ndef save(key, body):\n    s3.put_object(Bucket=os.environ[\"OUT\"], Key=key, Body=body)\n"
+   },
+   "rule": "LOOP-TRIGGER",
+   "expected": false,
+   "note": "writes to a different bucket"
+  },
+  {
+   "id": "trig-04",
+   "files": {
+    "infra/main.tf": "resource \"aws_sqs_queue\" \"work\" {\n  name = \"work\"\n}\nresource \"aws_lambda_function\" \"resize\" {\n  function_name = \"resize\"\n  handler = \"resize.main\"\n  runtime = \"python3.12\"\n  filename = \"b.zip\"\n  role = \"r\"\n  environment {\n    variables = {\n      QUEUE = aws_sqs_queue.work.url\n    }\n  }\n}\nresource \"aws_lambda_event_source_mapping\" \"m\" {\n  event_source_arn = aws_sqs_queue.work.arn\n  function_name = aws_lambda_function.resize.arn\n}\n",
+    "src/resize.py": "import os\n\nimport boto3\n\nsqs = boto3.client(\"sqs\")\n\n\ndef main(event, context):\n    for r in event[\"Records\"]:\n        sqs.send_message(QueueUrl=os.environ[\"QUEUE\"], MessageBody=r[\"body\"])\n"
+   },
+   "rule": "LOOP-TRIGGER",
+   "expected": true,
+   "note": "queue consumer re-queues every message"
+  },
+  {
+   "id": "trig-05",
+   "files": {
+    "infra/main.tf": "resource \"aws_s3_bucket\" \"inbox\" {\n  bucket = \"acme-inbox\"\n}\nresource \"aws_lambda_function\" \"resize\" {\n  function_name = \"resize\"\n  handler = \"resize.main\"\n  runtime = \"python3.12\"\n  filename = \"b.zip\"\n  role = \"r\"\n  environment {\n    variables = {\n      OUT = aws_s3_bucket.inbox.bucket\n    }\n  }\n}\nresource \"aws_s3_bucket_notification\" \"n\" {\n  bucket = aws_s3_bucket.inbox.id\n  lambda_function {\n    lambda_function_arn = aws_lambda_function.resize.arn\n    events = [\"s3:ObjectCreated:*\"]\n    filter_suffix = \".jpg\"\n  }\n}\n",
+    "src/resize.py": "import os\n\nimport boto3\n\ns3 = boto3.client(\"s3\")\n\n\ndef main(event, context):\n    for r in event[\"Records\"]:\n        key = r[\"s3\"][\"object\"][\"key\"]\n        save(key, b\"x\")\n\n\ndef save(key, body):\n    s3.put_object(Bucket=os.environ[\"OUT\"], Key=key + \".json\", Body=body)\n"
+   },
+   "rule": "LOOP-TRIGGER",
+   "expected": false,
+   "note": "suffix filter excludes the output"
+  }
+ ]
+}

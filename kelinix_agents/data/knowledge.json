@@ -1,0 +1,593 @@
+{
+  "sources": {
+    "flexera_2026": {
+      "title": "Flexera Finds Cloud Value is Rising While AI Waste Grows (press release)",
+      "url": "https://www.flexera.com/about-us/press-center/flexera-finds-cloud-value-is-rising-while-ai-waste-grows",
+      "date": "2026-03-18",
+      "read": "in part"
+    },
+    "atlassian_devex_2025": {
+      "title": "Atlassian developer experience report 2025",
+      "url": "https://www.atlassian.com/blog/developer/developer-experience-report-2025",
+      "date": "2025-07-09",
+      "read": "in part"
+    },
+    "hunt_2022": {
+      "title": "How I Got Pwned by My Cloud Costs (Troy Hunt)",
+      "url": "https://www.troyhunt.com/how-i-got-pwned-by-my-cloud-costs/",
+      "date": "2022-01-24",
+      "read": "in part"
+    },
+    "aws_budgets": {
+      "title": "Managing your costs with AWS Budgets",
+      "url": "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html",
+      "date": "undated live page, checked 2026-12-22",
+      "read": "in part"
+    },
+    "aws_anomaly": {
+      "title": "Getting started with AWS Cost Anomaly Detection",
+      "url": "https://docs.aws.amazon.com/cost-management/latest/userguide/getting-started-ad.html",
+      "date": "undated live page, checked 2026-12-22",
+      "read": "in part"
+    },
+    "aws_lambda_recursion": {
+      "title": "Lambda recursive loop detection",
+      "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-recursion.html",
+      "date": "undated live page, checked 2026-12-22",
+      "read": "in part"
+    },
+    "aws_logs_retention": {
+      "title": "Working with log groups and log streams",
+      "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/Working-with-log-groups-and-streams.html",
+      "date": "undated live page, checked 2026-12-22",
+      "read": "in part"
+    },
+    "aws_s3_mpu": {
+      "title": "Lifecycle configuration to delete incomplete multipart uploads",
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpu-abort-incomplete-mpu-lifecycle-config.html",
+      "date": "undated live page, checked 2026-12-22",
+      "read": "in part"
+    },
+    "aws_vpc_pricing": {
+      "title": "Amazon VPC pricing",
+      "url": "https://aws.amazon.com/vpc/pricing/",
+      "date": "undated live page, checked 2026-12-22",
+      "read": "in part"
+    },
+    "aws_cloudwatch_pricing": {
+      "title": "Amazon CloudWatch pricing",
+      "url": "https://aws.amazon.com/cloudwatch/pricing/",
+      "date": "undated live page, checked 2026-12-22",
+      "read": "in part"
+    },
+    "aws_ebs_pricing": {
+      "title": "Amazon EBS pricing",
+      "url": "https://aws.amazon.com/ebs/pricing/",
+      "date": "undated live page, checked 2026-12-22",
+      "read": "in part"
+    },
+    "aws_cost_hub": {
+      "title": "Cost Optimization Hub",
+      "url": "https://docs.aws.amazon.com/cost-management/latest/userguide/cost-optimization-hub.html",
+      "date": "undated live page, checked 2026-12-22",
+      "read": "in part"
+    },
+    "databricks_budgets": {
+      "title": "Databricks budgets",
+      "url": "https://docs.databricks.com/aws/en/admin/account-settings/budgets",
+      "date": "undated live page, checked 2026-12-22",
+      "read": "in part"
+    },
+    "databricks_compute": {
+      "title": "Databricks compute configuration reference",
+      "url": "https://docs.databricks.com/aws/en/compute/configure",
+      "date": "undated live page, checked 2026-12-22",
+      "read": "in part"
+    },
+    "owasp_llm10": {
+      "title": "OWASP LLM10:2025 Unbounded Consumption",
+      "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/",
+      "date": "2025 edition",
+      "read": "in part"
+    },
+    "claude_pricing": {
+      "title": "Claude API pricing",
+      "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "date": "undated live page, checked 2026-12-22",
+      "read": "in part"
+    },
+    "infracost_docs": {
+      "title": "Infracost documentation",
+      "url": "https://www.infracost.io/docs/",
+      "date": "undated live page, checked 2026-12-22",
+      "read": "in part"
+    },
+    "checkov_docs": {
+      "title": "What is Checkov?",
+      "url": "https://www.checkov.io/1.Welcome/What%20is%20Checkov.html",
+      "date": "undated live page, checked 2026-12-22",
+      "read": "in part"
+    },
+    "anthropic_caching": {
+      "title": "Prompt caching (Claude API)",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+      "date": "undated",
+      "read": "in part"
+    },
+    "openai_caching": {
+      "title": "Prompt caching (OpenAI API)",
+      "url": "https://developers.openai.com/api/docs/guides/prompt-caching",
+      "date": "undated",
+      "read": "in part"
+    },
+    "openai_latency": {
+      "title": "Latency optimization (OpenAI API)",
+      "url": "https://developers.openai.com/api/docs/guides/latency-optimization",
+      "date": "undated",
+      "read": "in part"
+    },
+    "anthropic_context": {
+      "title": "Effective context engineering for AI agents",
+      "url": "https://anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+      "date": "undated in extract",
+      "read": "search extract only"
+    },
+    "compression_study": {
+      "title": "Beyond Token Savings: context compression in LLM agents",
+      "url": "https://arxiv.org/abs/2609.32961",
+      "date": "2026-09-26",
+      "read": "abstract"
+    },
+    "lambda_best_practices": {
+      "title": "Best practices for AWS Lambda functions",
+      "url": "https://docs.aws.amazon.com/lambda/latest/dg/best-practices.html",
+      "date": "undated",
+      "read": "in part"
+    },
+    "pandas_iteration": {
+      "title": "pandas user guide: iteration",
+      "url": "https://pandas.pydata.org/docs/user_guide/basics.html",
+      "date": "undated",
+      "read": "in part"
+    }
+  },
+  "mistakes": [
+    {
+      "id": "no_log_retention",
+      "name": "Log group without a retention period",
+      "why_it_happens": "CloudWatch Logs keeps data indefinitely unless someone sets a retention period.",
+      "how_it_accumulates": "Each month's logs are added to all earlier months, so storage cost rises even at constant traffic. Ingestion is charged separately and is often the larger part.",
+      "source_ids": [
+        "aws_logs_retention",
+        "aws_cloudwatch_pricing"
+      ]
+    },
+    {
+      "id": "no_lifecycle",
+      "name": "Storage without lifecycle rules",
+      "why_it_happens": "Cleanup is a separate setting, and leftover upload parts or old versions are easy to miss.",
+      "how_it_accumulates": "Old objects, noncurrent versions and unfinished multipart parts can stay until something deletes them. The opened AWS page documents the cleanup rule, but the extract did not state the charge for parts.",
+      "source_ids": [
+        "aws_s3_mpu"
+      ]
+    },
+    {
+      "id": "idle_compute",
+      "name": "Compute running with little or no work",
+      "why_it_happens": "Test environments and one-off machines are left on because no one owns shutting them down.",
+      "how_it_accumulates": "Hourly charges continue around the clock whether or not work is done.",
+      "source_ids": [
+        "aws_cost_hub"
+      ]
+    },
+    {
+      "id": "oversized_compute",
+      "name": "Compute larger than the workload needs",
+      "why_it_happens": "Sizes are guessed early, padded for safety and never revisited.",
+      "how_it_accumulates": "The unused share is paid for every hour. Static code cannot prove oversizing; utilization data is needed.",
+      "source_ids": [
+        "aws_cost_hub"
+      ]
+    },
+    {
+      "id": "no_autotermination",
+      "name": "Cluster without auto termination",
+      "why_it_happens": "The inactivity setting is left out or set to zero in infrastructure code.",
+      "how_it_accumulates": "An unused cluster can keep consuming DBUs and cloud instances until it is stopped. The default for API-created clusters was not confirmed.",
+      "source_ids": [
+        "databricks_compute"
+      ]
+    },
+    {
+      "id": "nat_traffic",
+      "name": "Avoidable traffic through a NAT gateway",
+      "why_it_happens": "Private subnets send all outbound traffic through NAT, including traffic a VPC endpoint could carry.",
+      "how_it_accumulates": "Hourly charges run even when idle, and every processed GB adds a further charge.",
+      "source_ids": [
+        "aws_vpc_pricing"
+      ]
+    },
+    {
+      "id": "orphaned_storage",
+      "name": "Unattached volumes, old snapshots or unused addresses",
+      "why_it_happens": "Deleting an instance does not always delete what was attached to it.",
+      "how_it_accumulates": "EBS is charged on provisioned size until released, and an idle public IPv4 address costs the same as one in use.",
+      "source_ids": [
+        "aws_ebs_pricing",
+        "aws_vpc_pricing"
+      ]
+    },
+    {
+      "id": "older_storage_type",
+      "name": "Older, dearer storage type",
+      "why_it_happens": "An older disk type stays in copied examples and long-lived templates. This reason is our judgement, not a sourced finding.",
+      "how_it_accumulates": "gp2 has a higher price per GB than gp3 on the AWS price list, and the difference is charged every month.",
+      "source_ids": [
+        "aws_ebs_pricing"
+      ]
+    },
+    {
+      "id": "recursive_trigger",
+      "name": "Function that triggers itself",
+      "why_it_happens": "Output is written to the same bucket, queue or topic that starts the function.",
+      "how_it_accumulates": "Each run starts more runs. Lambda stops some loops after about 16 invocations, but loops through services such as DynamoDB are not detected.",
+      "source_ids": [
+        "aws_lambda_recursion"
+      ]
+    },
+    {
+      "id": "unbounded_scaling",
+      "name": "Scaling without a sensible maximum",
+      "why_it_happens": "The maximum is omitted or set very high to avoid throttling.",
+      "how_it_accumulates": "A spike, a bug or abuse multiplies the hourly or per-request charge until someone intervenes. No source was opened for this entry; it is engineering reasoning.",
+      "source_ids": []
+    },
+    {
+      "id": "unbounded_retry",
+      "name": "Retries without a limit or backoff",
+      "why_it_happens": "A retry loop is added for reliability without a stopping condition.",
+      "how_it_accumulates": "One persistent failure becomes a stream of billable calls, multiplied when several layers retry. No source was opened for this entry; it is engineering reasoning.",
+      "source_ids": []
+    },
+    {
+      "id": "call_in_loop",
+      "name": "Per-item remote call inside a loop",
+      "why_it_happens": "Calling once per item is simplest to write, and small test data hides the cost.",
+      "how_it_accumulates": "Requests and waiting time grow with item count; a batch call would grow far more slowly. No source was opened for this entry; it is engineering reasoning.",
+      "source_ids": []
+    },
+    {
+      "id": "no_timeout",
+      "name": "Remote call without a timeout",
+      "why_it_happens": "Library defaults are assumed to be safe.",
+      "how_it_accumulates": "A stuck dependency keeps billed compute waiting, and callers may retry on top. No source was opened for this entry; it is engineering reasoning.",
+      "source_ids": []
+    },
+    {
+      "id": "llm_no_output_cap",
+      "name": "Model call without a deliberate output limit",
+      "why_it_happens": "The limit is optional in some APIs or left at a high value.",
+      "how_it_accumulates": "Output tokens cost five times input tokens on the illustrative model, so long answers dominate cost.",
+      "source_ids": [
+        "claude_pricing",
+        "owasp_llm10"
+      ]
+    },
+    {
+      "id": "llm_unbounded_loop",
+      "name": "Agent or model loop without a step limit",
+      "why_it_happens": "The loop relies on the model deciding that it has finished.",
+      "how_it_accumulates": "If each step resends the history, input tokens grow roughly with the square of the number of steps.",
+      "source_ids": [
+        "owasp_llm10",
+        "claude_pricing"
+      ]
+    },
+    {
+      "id": "prompt_bloat",
+      "name": "Repeated or unnecessary prompt text",
+      "why_it_happens": "Instructions and examples are added but rarely removed.",
+      "how_it_accumulates": "Every call pays again for the same input tokens unless caching applies.",
+      "source_ids": [
+        "claude_pricing"
+      ]
+    },
+    {
+      "id": "no_budget_alert",
+      "name": "No budget or cost alert",
+      "why_it_happens": "Billing is seen as someone else's job until the first surprise.",
+      "how_it_accumulates": "A mistake can run until the invoice arrives, as in the 2022 Troy Hunt incident.",
+      "source_ids": [
+        "hunt_2022",
+        "aws_budgets"
+      ]
+    },
+    {
+      "id": "history_growth",
+      "name": "Conversation history sent again in full",
+      "why_it_happens": "The simplest chat loop adds every message to one list and sends the list.",
+      "how_it_accumulates": "Each call pays again for everything said before, so input grows with the square of the conversation length.",
+      "source_ids": [
+        "anthropic_context",
+        "compression_study"
+      ]
+    },
+    {
+      "id": "uncached_prefix",
+      "name": "Fixed instructions paid for in full each time",
+      "why_it_happens": "Some providers need an explicit marker, and prompts work without it.",
+      "how_it_accumulates": "Every call pays full price for text the provider could have reused.",
+      "source_ids": [
+        "anthropic_caching",
+        "openai_caching"
+      ]
+    },
+    {
+      "id": "verbose_payload",
+      "name": "Data sent with layout or fields nobody needs",
+      "why_it_happens": "Code written for people to read is reused to build prompts.",
+      "how_it_accumulates": "The extra characters are paid for on every call.",
+      "source_ids": [
+        "openai_latency"
+      ]
+    },
+    {
+      "id": "repeated_model_call",
+      "name": "The same question asked several times",
+      "why_it_happens": "A call is placed inside a loop although nothing in it changes.",
+      "how_it_accumulates": "Cost is multiplied by the number of rounds.",
+      "source_ids": [
+        "openai_latency"
+      ]
+    },
+    {
+      "id": "no_token_log",
+      "name": "Token use is not recorded",
+      "why_it_happens": "Replies carry token counts, but nothing forces code to keep them.",
+      "how_it_accumulates": "A costly feature or a sudden jump stays hidden until the invoice.",
+      "source_ids": []
+    },
+    {
+      "id": "unbounded_input",
+      "name": "Whole files sent to a model",
+      "why_it_happens": "It works on small test files.",
+      "how_it_accumulates": "One large file can cost as much as many normal ones.",
+      "source_ids": [
+        "openai_latency"
+      ]
+    },
+    {
+      "id": "list_lookup",
+      "name": "Searching a list inside a loop",
+      "why_it_happens": "It is fast with test data.",
+      "how_it_accumulates": "Work grows with the two sizes multiplied. In Lambda and on clusters, time is money.",
+      "source_ids": []
+    },
+    {
+      "id": "client_setup",
+      "name": "Setting up a client for every call",
+      "why_it_happens": "Examples often create the client next to where it is used.",
+      "how_it_accumulates": "Setup time is added to each run, and Lambda bills run time.",
+      "source_ids": [
+        "lambda_best_practices"
+      ]
+    },
+    {
+      "id": "repeated_read",
+      "name": "Reading the same file again and again",
+      "why_it_happens": "A small helper hides the file access.",
+      "how_it_accumulates": "Usually a small cost for each call. It matters most in busy loops.",
+      "source_ids": [
+        "lambda_best_practices"
+      ]
+    },
+    {
+      "id": "row_loop",
+      "name": "Working through a table row by row",
+      "why_it_happens": "It mirrors how people describe the task.",
+      "how_it_accumulates": "Run time grows with every row, and larger machines are bought to make up for it.",
+      "source_ids": [
+        "pandas_iteration"
+      ]
+    }
+  ],
+  "precautions": [
+    {
+      "id": "budget_alert",
+      "name": "Budget alert",
+      "what_it_does": "Notifies people when actual or forecast spend crosses a threshold.",
+      "limit": "An alert is not a cap. Standard AWS budgets update up to three times a day, typically 8-12 hours apart, and spending can pass the threshold first. Databricks budget emails can lag by up to 24 hours.",
+      "source_ids": [
+        "aws_budgets",
+        "databricks_budgets"
+      ]
+    },
+    {
+      "id": "budget_action",
+      "name": "Automatic budget action",
+      "what_it_does": "Runs a preset response at a threshold, such as an IAM policy that denies new resources.",
+      "limit": "It depends on the same delayed data. Denying new resources should not be assumed to stop resources already running. Databricks blocking is limited to Unity Gateway budgets and is approximate.",
+      "source_ids": [
+        "aws_budgets",
+        "databricks_budgets"
+      ]
+    },
+    {
+      "id": "anomaly_detection",
+      "name": "Cost anomaly detection",
+      "what_it_does": "Watches spending and alerts on unusual changes.",
+      "limit": "The opened page says first alerts may arrive within 24 hours of setup and describes alerting, not stopping. Ongoing detection delay was not confirmed.",
+      "source_ids": [
+        "aws_anomaly"
+      ]
+    },
+    {
+      "id": "log_retention",
+      "name": "Log retention period",
+      "what_it_does": "Expires log events after a chosen period and stops their storage charge.",
+      "limit": "It does not reduce ingestion charges. Physical deletion typically takes up to 72 hours. Expired logs are gone, so check audit needs first.",
+      "source_ids": [
+        "aws_logs_retention",
+        "aws_cloudwatch_pricing"
+      ]
+    },
+    {
+      "id": "storage_lifecycle",
+      "name": "Storage lifecycle rule",
+      "what_it_does": "Can abort incomplete multipart uploads after a set number of days, and expire or move old objects.",
+      "limit": "The abort rule does not touch finished objects; those need separate rules. Expiry rules delete data, so they need review.",
+      "source_ids": [
+        "aws_s3_mpu"
+      ]
+    },
+    {
+      "id": "concurrency_cap",
+      "name": "Concurrency cap",
+      "what_it_does": "Limits how many copies of a function run at once.",
+      "limit": "It limits the rate of spending, not the total, and can throttle real traffic. Not checked against vendor documentation in this research.",
+      "source_ids": []
+    },
+    {
+      "id": "autoscaling_max",
+      "name": "Autoscaling maximum",
+      "what_it_does": "Sets the largest number of workers or instances.",
+      "limit": "It bounds the hourly worst case only; a cluster stuck at its maximum still bills. Databricks multi-node compute cannot scale to zero workers.",
+      "source_ids": [
+        "databricks_compute"
+      ]
+    },
+    {
+      "id": "recursion_guard",
+      "name": "Recursion guard",
+      "what_it_does": "Separates input and output locations and leaves Lambda loop detection on.",
+      "limit": "Lambda stops a chain at about 16 invocations only for supported services and SDK versions. Loops that include other services, such as DynamoDB, are not caught.",
+      "source_ids": [
+        "aws_lambda_recursion"
+      ]
+    },
+    {
+      "id": "queue_redrive",
+      "name": "Dead-letter queue with a receive limit",
+      "what_it_does": "Moves a message aside after a set number of failed attempts.",
+      "limit": "The failures still need someone to look at them, and too low a limit can set aside recoverable messages. Not checked against vendor documentation in this research.",
+      "source_ids": []
+    },
+    {
+      "id": "autotermination",
+      "name": "Cluster auto termination",
+      "what_it_does": "Stops Databricks compute after a period with no commands.",
+      "limit": "It acts only after the idle period, and any activity resets it. It does nothing about oversized or busy clusters.",
+      "source_ids": [
+        "databricks_compute"
+      ]
+    },
+    {
+      "id": "tagging",
+      "name": "Ownership and cost tags",
+      "what_it_does": "Shows who owns a cost and lets budgets target it.",
+      "limit": "Tags save nothing themselves, and untagged usage falls outside a tag-filtered budget. Do not put sensitive data in Databricks tags.",
+      "source_ids": [
+        "databricks_budgets"
+      ]
+    },
+    {
+      "id": "llm_output_cap",
+      "name": "Output token cap",
+      "what_it_does": "Bounds the output cost of one model call.",
+      "limit": "It does not bound the number of calls or input size, and may cut answers short. OWASP LLM10 does not list it by name; it is our inference from output pricing.",
+      "source_ids": [
+        "claude_pricing",
+        "owasp_llm10"
+      ]
+    },
+    {
+      "id": "llm_loop_cap",
+      "name": "Step and spend cap for model loops",
+      "what_it_does": "Stops an agent after a fixed number of steps, tokens or cost.",
+      "limit": "Enforced by your own code, so a bug can bypass it; combine with provider quotas. Too low a cap leaves work unfinished.",
+      "source_ids": [
+        "owasp_llm10"
+      ]
+    },
+    {
+      "id": "request_timeout",
+      "name": "Request timeout",
+      "what_it_does": "Stops waiting on a slow call. OWASP lists timeouts and throttling for LLM applications.",
+      "limit": "The remote side may keep working and charging after the client gives up, and a timeout followed by retry can add calls.",
+      "source_ids": [
+        "owasp_llm10"
+      ]
+    },
+    {
+      "id": "retry_cap",
+      "name": "Retry limit with backoff",
+      "what_it_does": "Bounds the number of attempts for each failure.",
+      "limit": "Limits multiply across layers: three attempts in each of three layers can mean 27 calls. Not checked against vendor documentation in this research.",
+      "source_ids": []
+    }
+  ],
+  "products": [
+    {
+      "name": "Infracost",
+      "documents": "Estimates cost from Terraform, CloudFormation, CDK and other infrastructure code, and flags cost and tagging policy issues in the IDE, CLI and pull requests. Setup needs a free API key; it says no cloud credentials are sent to its API. That it needs no cloud account to run is background knowledge; the opened page did not say so directly.",
+      "needs_cloud_access": false,
+      "when": "before deploy",
+      "overlap": "Very strong overlap on Terraform cost and broader coverage and pricing than Kelinix. Kelinix also looks at Python and prompt files and runs offline, but no advantage has been measured.",
+      "source_ids": [
+        "infracost_docs"
+      ]
+    },
+    {
+      "name": "AWS Cost Optimization Hub and Compute Optimizer",
+      "documents": "Combines rightsizing, idle-resource and commitment recommendations across accounts, with savings based on the customer's own pricing. Must be enabled.",
+      "needs_cloud_access": true,
+      "when": "after deploy",
+      "overlap": "Covers idle and oversized resources with account evidence Kelinix does not have. Prefer it for deployed AWS resources.",
+      "source_ids": [
+        "aws_cost_hub"
+      ]
+    },
+    {
+      "name": "AWS Trusted Advisor",
+      "documents": "Checks an AWS account against best practices, including cost. No page was opened for this product; description is background knowledge.",
+      "needs_cloud_access": true,
+      "when": "after deploy",
+      "overlap": "Overlaps on idle and underused resources.",
+      "source_ids": []
+    },
+    {
+      "name": "Checkov",
+      "documents": "Static analysis of Terraform, CloudFormation, Kubernetes, Docker and other files with over 750 policies for security and compliance misconfiguration.",
+      "needs_cloud_access": false,
+      "when": "before deploy",
+      "overlap": "Strong overlap on Terraform security; far broader rules than Kelinix. The opened page does not mention cost.",
+      "source_ids": [
+        "checkov_docs"
+      ]
+    },
+    {
+      "name": "tfsec",
+      "documents": "Static security scanner for Terraform. No page was opened for this product; description is background knowledge.",
+      "needs_cloud_access": false,
+      "when": "before deploy",
+      "overlap": "Overlaps on Terraform security checks.",
+      "source_ids": []
+    },
+    {
+      "name": "OpenCost / Kubecost",
+      "documents": "Allocate running Kubernetes cost to workloads. No page was opened for this product; description is background knowledge.",
+      "needs_cloud_access": true,
+      "when": "after deploy",
+      "overlap": "Little direct overlap: Kelinix does not analyze Kubernetes.",
+      "source_ids": []
+    },
+    {
+      "name": "Cloud Custodian",
+      "documents": "Policy engine that finds and can act on cloud resources. No page was opened for this product; description is background knowledge.",
+      "needs_cloud_access": true,
+      "when": "both",
+      "overlap": "Overlaps on cleanup rules, and can enforce them; Kelinix only suggests.",
+      "source_ids": []
+    }
+  ]
+}

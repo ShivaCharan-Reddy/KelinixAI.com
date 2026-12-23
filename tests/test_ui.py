@@ -48,12 +48,16 @@ class ServerCase(unittest.TestCase):
         response, data = self.ask("POST", f"/api/{action}", {"project": "sample-web-app", **body})
         return response.status, data
 
+    @staticmethod
+    def project(data, key="sample-web-app"):
+        return next(p for p in data["projects"] if p["id"] == key)
+
 
 class WorkflowTests(ServerCase):
     def test_scan_shows_the_same_record_that_was_saved(self):
         status, data = self.do("scan")
         self.assertEqual(status, 200)
-        shown = data["projects"][0]["scan"]["record"]
+        shown = self.project(data)["scan"]["record"]
         saved = json.loads(next(self.out.rglob("scan.json")).read_text(encoding="utf-8"))
         self.assertEqual(shown, saved)
         self.assertEqual(shown["record_sha256"], record_hash(shown))
@@ -61,7 +65,7 @@ class WorkflowTests(ServerCase):
 
     def test_second_sample_reports_skipped_and_partial_files(self):
         _, data = self.do("scan", project="sample-appointments")
-        scan = data["projects"][1]["scan"]
+        scan = self.project(data, "sample-appointments")["scan"]
         self.assertEqual({s["path"] for s in scan["record"]["skipped"]},
                          {"node_modules", "assets/logo.png"})
         self.assertEqual(scan["record"]["parse_failures"][0]["path"], "legacy/export_old.py")
@@ -72,17 +76,17 @@ class WorkflowTests(ServerCase):
 
     def test_draft_then_approve_changes_nothing_in_the_project(self):
         _, data = self.do("scan")
-        finding = next(f for f in data["projects"][0]["scan"]["record"]["findings"]
+        finding = next(f for f in self.project(data)["scan"]["record"]["findings"]
                        if f["path"] == "settings.py" and f["auto_proposal_available"])
         _, data = self.do("propose", finding=finding["fingerprint"])
-        item = data["projects"][0]["reviews"][0]
+        item = self.project(data)["reviews"][0]
         self.assertIn("+DEBUG = False", item["diff"])
         answer = {"review": data["opened_review"], "reviewer": "Ann", "reason": "Safe default",
                   "decision": "approve"}
         self.assertEqual(self.do("decide", **answer)[0], 400)      # did not confirm reading
         status, data = self.do("decide", read_diff=True, **answer)
         self.assertEqual(status, 200)
-        self.assertFalse(data["projects"][0]["reviews"][0]["decision"]["applied_by_kelinix"])
+        self.assertFalse(self.project(data)["reviews"][0]["decision"]["applied_by_kelinix"])
         self.assertEqual(self.do("decide", read_diff=True, **answer)[0], 400)  # only once
 
     def test_blocked_change_cannot_be_approved_but_can_be_rejected(self):
@@ -98,7 +102,7 @@ class WorkflowTests(ServerCase):
         diff = "--- /dev/null\n+++ b/new.py\n@@ -0,0 +1 @@\n+DEBUG = True\n"
         status, data = self.do("review", goal="Add a file", allowed_paths="new.py\n", diff=diff)
         self.assertEqual(status, 200)
-        record = data["projects"][0]["reviews"][0]["record"]
+        record = self.project(data)["reviews"][0]["record"]
         self.assertEqual(record["decision"]["outcome"], "blocked")
         self.assertEqual(record["facts"]["introduced"][0]["rule_id"], "PY-DEBUG")
         self.assertEqual(self.do("review", goal="x", allowed_paths=" ", diff=diff)[0], 400)
@@ -111,10 +115,10 @@ class WorkflowTests(ServerCase):
 
     def test_secrets_near_a_change_are_hidden_on_the_page_but_kept_in_the_file(self):
         _, data = self.do("scan")
-        finding = next(f for f in data["projects"][0]["scan"]["record"]["findings"]
+        finding = next(f for f in self.project(data)["scan"]["record"]["findings"]
                        if f["path"] == "settings.py" and f["auto_proposal_available"])
         _, data = self.do("propose", finding=finding["fingerprint"])
-        item = data["projects"][0]["reviews"][0]
+        item = self.project(data)["reviews"][0]
         self.assertNotIn("Fake-sample-pw-2026", json.dumps(data))
         self.assertTrue(item["diff_masked"])
         self.assertIn(' DB_PASSWORD = "[REDACTED]"', item["diff"])
@@ -226,7 +230,8 @@ class PageTests(unittest.TestCase):
         for step in ("Release and roll back", "Monitor", "Improve prompts"):
             self.assertRegex(text, rf'name: "{step}", state: "planned"')
         self.assertEqual(text.count('state: "built", title'), 3)
-        self.assertIn("has no AI and no prompts", text)
+        self.assertRegex(text, r'name: "Measure quality with a model", state: "planned"')
+        self.assertIn("No AI model is used", text)
 
     def test_saved_demo_is_self_contained_and_current(self):
         with tempfile.TemporaryDirectory() as tmp:

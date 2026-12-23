@@ -23,6 +23,9 @@ def collect(config: Path, cases: Path) -> dict:
             raise RequestError("The saved demo may only contain projects marked as demo.")
         for project in service.projects.values():
             scan = service.scan({"project": project["id"]})
+            # Agent results only. Verdicts, approvals and exports are for a person to make, so
+            # the saved demo has none.
+            service.run({"project": project["id"]})
             view = next(p for p in scan["projects"] if p["id"] == project["id"])
             for change in project["changes"]:
                 service.review({"project": project["id"], "change": change})

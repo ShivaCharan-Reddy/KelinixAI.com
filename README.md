@@ -1,49 +1,81 @@
-# Kelinix proof of concept
+# KelinixAI.com (Security and Optimization Research PoC)
 
-A local, read-only checker for Python projects, with a browser frontend. It lists what is in a project, reports risky patterns, reviews a proposed code change against its stated task, and records a person's decision. It never changes the project it looks at.
+I'm exploring Kelinix to help developers find issues and review fixes. This is an early proof of concept, not a finished security product.
 
-It is a small set of fixed rules. It has no AI, and a clean result does not mean a project is safe.
+It is a proof of concept that runs only on your computer. It reads AWS and Databricks Terraform, Python and prompt files. A team of small fixed programs, called agents, does the work. None of them is an AI model, and Kelinix never changes your project.
+
+## Security and optimization, with human review
+
+**Security:** Kelinix flags possible issues and shows evidence. It can flag Python debug mode. Review each finding and test fixes. It cannot guarantee protection.
+
+**Optimization:** It looks for repeated prompt and code work. It also checks selected cloud cost risks. It suggests options such as reducing context or caching. Check the results before using them.
+
+**Savings:** The token plan uses assumed prices and four characters per token. It does not read a real bill. No real savings have been measured.
+
+**Workflow:** Choose an authorized project and run the checks. Review proposed changes and export a patched copy. Kelinix does not change the original. Broader plug-and-play integrations remain a goal.
+
+**Testing:** Claude reported 245 passing tests on Linux, Python 3.13 and Chromium. Mac, Windows and the final ZIP were not retested. Independent review was incomplete. The synthetic evaluation excluded the newer optimization rules. See `docs/REVIEW.md` for details.
 
 ## Look at it first, without installing anything
 
-Double-click `demo_page.html`. It is a saved copy of the frontend with real output from the two sample projects. Scanning and decisions are switched off in it.
+Double-click `demo_page.html`. It shows real output from four made-up sample projects. Running and decisions are switched off in it.
 
-## Run the frontend
+## Run it
 
-You need Python 3.11 or newer (tested on 3.11, 3.12 and 3.13 on Linux) and VS Code with Microsoft's Python extension. There is nothing else to install.
+You need Python 3.11 or newer and VS Code with Microsoft's Python extension. There is nothing else to install.
 
 1. Unzip the folder. In VS Code choose **File > Open Folder** and pick `kelinix-poc`.
 2. Open `run_ui.py` and press the **Run** button (the triangle, top right). Your browser opens Kelinix.
-3. Press **Scan project**. Then go through **Findings**, **Coverage** and **Review a change**.
-4. Press **Stop Kelinix** on the page when you are done.
+3. Press **Run the agents**. The sample AI support app has deliberate waste.
+4. Open **Tokens and code**. It shows where tokens are paid for twice, and what each layer could change.
+5. Choose **Sample cloud app** in the Project list and run the agents again. Open **Issues** and read the first one. It joins Terraform settings with Python code to find a function that can start itself.
+6. Open **What it could cost**, change an assumption and run again.
+7. Open **Fixes**, read a change, approve it, then press **Create patched copy**.
+8. Press **Stop Kelinix** when you are done.
 
-If no browser opens, copy the address from the VS Code panel. Do not share that address: it contains the key to this session.
+If no browser opens, copy the address from the VS Code panel. Do not share it: it contains the key to this session.
 
 | Screen | What it shows |
 |---|---|
-| Project | Who authorized the scan, the inventory, and opening or saving a `scan.json` |
-| Findings | Each candidate issue with its line, confidence, how it was found and suggested remediation |
-| Coverage | Skipped items with reasons, which checks ran on each file, and what is never checked |
-| Review a change | Seven steps from choosing a change to the decision |
-| Accuracy | Results on the labeled test snippets |
-| Built and planned | What works today, and how verification, monitoring and prompt optimization would work |
+| Project | The first issues to deal with |
+| Tokens and code | Token plan, token layers and code layers: built or planned, evidence and trade-offs |
+| How it was found | Each agent's job, and the log of what they did and asked each other |
+| Issues | Evidence, reason, cost what-if, second check, remediation and trade-off. You verify or reject |
+| What it could cost | 12-month what-ifs, editable assumptions, and where each price came from |
+| Precautions | 15 safeguards against surprise bills, what each does and its limit |
+| Fixes | Each drafted change, its checks, and your decision |
+| Findings, Review a change, Accuracy | The original security scan |
+| Coverage, Built and planned | What was not checked, and what does not exist yet |
 
 ### Add your own project
 
-Open `projects.json` in VS Code and copy one of the entries. Change `id`, `name`, `path`, `authorized_by` and `authorized_on`, set `demo` to `false`, and set `changes` to `[]`. On Windows write paths with forward slashes, such as `C:/work/my-app`. Then run `run_ui.py` again.
+Open `projects.json` in VS Code and copy one of the entries. Change `id`, `name`, `path`, `authorized_by` and `authorized_on`, set `demo` to `false`, and set `changes` to `[]`. Remove the `policy` line to use the built-in policy. On Windows write paths with forward slashes, such as `C:/work/my-app`. Then run `run_ui.py` again.
 
-Only scan code you are allowed to scan. The page cannot open a folder that is not in this file.
+Only check code you are allowed to check. The page cannot open a folder that is not in this file.
 
-### How the frontend is protected
+## Read more
 
-- It listens only on this computer, and refuses other websites and requests without the session key.
-- The page can ask for five fixed actions: scan, draft, check a change, decide and measure. It cannot send a command, a folder or an output location.
-- It loads nothing from the internet. The research links open only if you click them.
-- Results are saved in `output/ui`, never in the scanned project.
+- `docs/ARCHITECTURE.md`: the agents, how they work together, their interfaces, and what is built or planned
+- `docs/RESEARCH.md`: the sources behind the rules, prices and precautions
+- `docs/REVIEW.md`: what was and was not reviewed, accuracy numbers and known misses
+- `docs/CONTRACT.md`: the contract the builders worked to
 
-## Run it without the frontend
+## Limits
 
-Open `run_demo.py` and press **Run**. It runs every step on the first sample and saves pages in `output/`. Open `run_tests.py` and press **Run** to run the tests. The last line should start with `OK`.
+- Kelinix reads files. It cannot see real usage, traffic, discounts, bills, or settings made in a console.
+- Token counts are estimated at 4 characters each. No AI model is called, so answer quality is never tested.
+- Cost figures are list prices times assumptions. They are not forecasts or promised savings. Several prices are marked "assumed".
+- "Supported" means a second method agreed. It is not proof.
+- Drafted fixes were checked by reading them again, not by running Terraform or your code.
+- Known secret patterns are hidden on the page and in run records. Patch files are exact copies, so treat the `output` folder as confidential.
+- Large projects can reach the 60 second limit. Kelinix then says what it did not finish.
+- It is for one person on one computer. Names and authorizations are not verified.
+
+## Tests
+
+Open `run_tests.py` and press **Run**. The last line should start with `OK`. Browser tests are skipped if Playwright and Chromium are not installed.
+
+# The original security scan
 
 ## Commands, if you prefer them
 
@@ -63,62 +95,27 @@ Exit codes: 0 finished, 1 error, 2 change blocked by policy.
 
 ```
 kelinix-poc/
-  run_ui.py              starts the frontend
-  demo_page.html         saved demo of the frontend; opens without Python
-  projects.json          the only projects the frontend may open
-  run_demo.py            runs every step on the first sample
-  run_tests.py           runs all tests
-  kelinix/
-    intake.py            read-only file reading with size limits; links are not followed
-    inventory.py         languages, manifests, imports
-    rules.py             ten rules, redaction, list of what is not covered
-    diffs.py             strict diff parsing, applied in memory only
-    review.py            checks a change; drafts the DEBUG fix
-    policy.py            independent block or review decision
-    report.py            JSON evidence and HTML pages
-    baseline.py          stand-in for the earlier lexical DEBUG rule
-    evaluate.py          precision, recall, intervals, paired test
-    cli.py, models.py    commands and shared data types
-  kelinix_ui/            the frontend, kept apart so the analysis code has no network modules
-    service.py           the five allowed actions
-    server.py            the local server and its checks
-    static/              page, styles, script, and the text for planned features
-    snapshot.py          builds demo_page.html
-  build_demo_page.py     rebuilds demo_page.html after you edit the frontend
-  samples/               two weak sample apps, three incoming changes, policy, task intent
-  eval/cases.json        53 labelled snippets
-  tests/                 29 original tests, 21 frontend tests, 6 optional browser tests
+  run_ui.py              starts Kelinix in your browser
+  demo_page.html         saved demo; opens without Python
+  projects.json          the only projects Kelinix may open
+  run_tests.py           runs every test
+  run_demo.py            the original security scan, without the frontend
+  kelinix_agents/
+    contracts.py         the types every agent shares
+    coordinator.py       plans and runs the agents
+    mapper.py, hcl.py    project map and Terraform reader
+    cloud_cost.py, costs.py, precautions.py, fixes_infra.py
+    code_efficiency.py, prompt_optimizer.py, fixes_code.py
+    token_optimizer.py, code_optimizer.py, fixes_optimize.py
+    connector.py, critic.py, fix_planner.py, change_checker.py, security.py
+    data/                prices and knowledge, with sources
+  kelinix/               the original security engine, unchanged
+  kelinix_ui/            the local server and the page
+  samples/               four made-up projects with deliberate mistakes
+  eval/                  labeled cases, score_agents.py, bench_optimizations.py
+  tests/
+  docs/
 ```
-
-## What exists and what does not
-
-| Capability | State |
-|---|---|
-| Inventory, ten rules, redacted evidence, list of areas not tested | Implemented |
-| One automatic draft: a literal `DEBUG` value from True to False | Implemented |
-| Change review: scope, new dependencies, removed tests, protected paths, newly introduced findings | Implemented |
-| Static re-check in memory | Implemented |
-| Human decision tied to the exact diff and project state | Implemented |
-| Browser frontend that uses the real output, plus scan.json import | Implemented |
-| Running a project's tests in an isolated container | Not built |
-| AI explanations or AI-written fixes | Not built |
-| GitHub, cloud, identity or monitoring connections | Not built |
-| Known-vulnerable dependency lookup | Not built |
-| Repeated scans and monitoring | Not built |
-| Prompt optimization | Not built; there are no prompts to optimize |
-| Applying, deploying or rolling back changes | Not built, by design |
-
-## Limits to know about
-
-- The change review cannot tell whether AI wrote something. It treats every author the same.
-- "Unrelated" means outside the paths listed in the intent file. An unrelated edit inside an allowed file passes. In path patterns `*` also matches subfolders.
-- The policy check is a separate module, not a separate security boundary. Someone who can edit this tool can change it.
-- Record hashes reveal accidental edits. They are not signatures, and the reviewer name is not verified.
-- Secret redaction covers the patterns in `rules.py` and can miss others. The frontend hides them in changes, but the saved `.diff`, review `.json` and review `.html` files are not redacted.
-- The authorization in `projects.json` is a statement by whoever wrote it. Kelinix requires it but cannot verify it.
-- The frontend is for one person on one computer. It has no accounts, and other programs running under your login are not kept out.
-- An imported `scan.json` is checked for its shape and hash. Neither proves where it came from.
-- The browser tests need Playwright and Chromium. They are skipped if those are not installed. Only Chromium was tested, with no screen-reader test.
 
 ## Compare it with your existing prototype
 

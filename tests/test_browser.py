@@ -61,6 +61,7 @@ class BrowserTests(unittest.TestCase):
     def test_whole_journey(self):
         page = self.page
         page.goto(self.server.url)
+        page.get_by_label("Project", exact=True).select_option("sample-web-app")
         self.heading("Sample web app")
         self.assertNotIn("token", page.url)
         self.click("Scan project")
@@ -88,6 +89,7 @@ class BrowserTests(unittest.TestCase):
     def test_blocked_change_offers_only_rejection(self):
         page = self.page
         page.goto(self.server.url)
+        page.get_by_label("Project", exact=True).select_option("sample-web-app")
         self.heading("Sample web app")
         self.click("Review a change", "link")
         self.click("Check: Tries to write outside the project")
@@ -104,6 +106,7 @@ class BrowserTests(unittest.TestCase):
         good = self.tmp / "scan" / "scan.json"
         page = self.page
         page.goto(self.server.url)
+        page.get_by_label("Project", exact=True).select_option("sample-web-app")
         self.heading("Sample web app")
         page.set_input_files("#import", str(good))
         page.get_by_text("<img src=x onerror=alert(1)>").wait_for()
@@ -136,6 +139,7 @@ class BrowserTests(unittest.TestCase):
     def test_saved_demo_cannot_scan_or_decide(self):
         page = self.page
         page.goto((ROOT / "demo_page.html").as_uri())
+        page.get_by_label("Project", exact=True).select_option("sample-web-app")
         self.assertTrue(page.get_by_role("button", name="Scan again").is_disabled())
         self.click("Review a change", "link")
         page.get_by_text("Decisions are switched off in the saved demo.").wait_for()
@@ -144,6 +148,7 @@ class BrowserTests(unittest.TestCase):
         page = self.page
         page.on("dialog", lambda d: d.accept())
         page.goto(self.server.url)
+        page.get_by_label("Project", exact=True).select_option("sample-web-app")
         self.heading("Sample web app")
         self.click("Stop Kelinix")
         self.heading("Kelinix has stopped")
