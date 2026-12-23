@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DYIwrsFQPZzNnS7jlw+obIDPk7iCBJwT0p/DEQy8wyk=' 'sha256-alFDJId42eP96aDm+SxS1/h/nJAgb+pZvBOlk82RBE8=' 'sha256-v6XJTUiYXAsGuLWwlWscslQxPvhHNWm8XQcUbVK2QgM='; style-src 'sha256-Do3v0EDWHTVn/YSIK0ifuPSCLaCANYSRiAnBeIxgRVY='; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kelinix</title>
+<style>/* Built things have solid edges. Planned things are drawn dashed, like the unbuilt part of a plan. */
+:root {
+  color-scheme: light;
+  --ink: #14213a; --soft: #4a566b; --line: #c9d1d8; --ground: #fff; --panel: #eef2f1;
+  --act: #0b5750; --act-soft: #dcebe8; --high: #a11d2b; --medium: #7d4a00; --low: #44546a;
+  --plan: #56459a; --plan-soft: #f3f1fa; --good: #1d6638;
+  font-family: Seravek, "Gill Sans Nova", Ubuntu, Calibri, "DejaVu Sans", sans-serif;
+  font-size: 106%;
+}
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: var(--ground); line-height: 1.5; }
+h1 { font-size: 1.9rem; line-height: 1.15; margin: 0 0 .5rem; letter-spacing: -.01em; }
+h2 { font-size: 1.25rem; line-height: 1.25; margin: 2.25rem 0 .6rem; }
+h3 { font-size: 1.02rem; margin: 1.25rem 0 .3rem; }
+p { margin: 0 0 .75rem; max-width: 68ch; }
+a { color: var(--act); }
+code, pre, .mono { font-family: ui-monospace, "Cascadia Code", Menlo, Consolas, "DejaVu Sans Mono", monospace; font-size: .86em; }
+:focus-visible { outline: 3px solid #1b6fd1; outline-offset: 2px; }
+main:focus, h1:focus { outline: none; }
+.skip { position: absolute; left: -999px; background: #fff; padding: .6rem 1rem; z-index: 5; }
+.skip:focus { left: .5rem; top: .5rem; }
+.shell { display: grid; grid-template-columns: 15.5rem minmax(0, 1fr); min-height: 100vh; }
+.side { background: var(--ink); color: #fff; padding: 1.4rem 1.1rem; }
+.side > * { max-width: 100%; }
+.brand { font-size: 1.45rem; font-weight: 700; margin-bottom: 1.4rem; line-height: 1.1; }
+.brand span { display: block; font-size: .85rem; font-weight: 400; color: #c5cedb; margin-top: .2rem; }
+.side label { font-size: .88rem; color: #c5cedb; }
+.side select { width: 100%; margin: .25rem 0 1.25rem; }
+.side ul { list-style: none; margin: 0 0 1.5rem; padding: 0; }
+.side nav a { display: flex; justify-content: space-between; color: #fff; text-decoration: none; padding: .5rem .6rem; border-left: 4px solid transparent; }
+.side nav a:hover { background: #22324f; }
+.side nav a[aria-current] { background: #22324f; border-left-color: #7fd1c4; font-weight: 600; }
+.side :focus-visible { outline-color: #9fd0ff; }
+.side-note { font-size: .86rem; color: #c5cedb; }
+.page { min-width: 0; }
+.banner { background: var(--panel); border-bottom: 1px solid var(--line); padding: .6rem 2rem; font-size: .92rem; }
+main { padding: 1.8rem 2rem 4rem; max-width: 72rem; }
+select, input[type=text], textarea { font: inherit; color: var(--ink); background: #fff; border: 1px solid #76839a; border-radius: 3px; padding: .45rem .55rem; }
+textarea { width: 100%; }
+button { font: inherit; font-weight: 600; background: var(--act); color: #fff; border: 1px solid var(--act); border-radius: 3px; padding: .5rem 1rem; cursor: pointer; }
+button:hover:not(:disabled) { background: #073f3a; }
+button:disabled { background: #e3e7eb; border-color: #b9c2cb; color: #545f70; cursor: not-allowed; }
+button.second { background: #fff; color: var(--act); }
+button.second:hover:not(:disabled) { background: var(--act-soft); }
+button.quiet { background: transparent; border-color: #8794a8; font-weight: 400; }
+button.quiet:hover:not(:disabled) { background: #22324f; }
+.actions { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0; }
+.facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .35rem 1.4rem; margin: 0 0 1rem; }
+.facts dt { color: var(--soft); }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+th, td { text-align: left; vertical-align: top; padding: .5rem .8rem .5rem 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+th { color: var(--soft); font-weight: 600; }
+td ul.plain { margin: 0; padding-left: 1rem; }
+caption { text-align: left; color: var(--soft); padding-bottom: .4rem; }
+.high { color: var(--high); } .medium { color: var(--medium); } .low { color: var(--low); }
+.tag { display: inline-block; font-size: .85rem; font-weight: 600; padding: .05rem .5rem; white-space: nowrap; border: 1.5px solid var(--good); color: var(--good); border-radius: 3px; }
+.tag.part { color: var(--medium); border-color: var(--medium); }
+.tag.planned, .tag.sketch { color: var(--plan); border: 1.5px dashed var(--plan); background: var(--plan-soft); }
+.planned-box { border: 2px dashed var(--plan); background: var(--plan-soft); padding: 1rem 1.2rem; margin: 1rem 0; }
+.planned-box > :first-child { margin-top: 0; }
+.note { border-left: 4px solid var(--soft); background: var(--panel); padding: .7rem 1rem; margin: 1rem 0; max-width: 72ch; }
+.note.bad { border-color: var(--high); background: #fbeff0; }
+.note.ok { border-color: var(--good); background: #edf6f0; }
+.note p:last-child { margin: 0; }
+.filters { display: flex; flex-wrap: wrap; gap: .8rem 1.2rem; align-items: end; margin: 1rem 0; }
+.filters label { display: block; font-size: .9rem; color: var(--soft); }
+.split { display: grid; grid-template-columns: minmax(15rem, 22rem) minmax(0, 1fr); gap: 2rem; align-items: start; }
+.finding-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.finding-list button { width: 100%; text-align: left; background: #fff; color: var(--ink); border: 0; border-bottom: 1px solid var(--line); border-left: 5px solid transparent; border-radius: 0; padding: .65rem .7rem; font-weight: 400; }
+.finding-list button:hover { background: var(--panel); }
+.finding-list button[aria-pressed=true] { background: var(--act-soft); border-left-color: var(--act); }
+.finding-list b { display: block; line-height: 1.3; }
+.finding-list span { display: block; font-size: .88rem; overflow-wrap: anywhere; }
+.detail h2 { margin-top: 0; }
+.evidence { background: var(--panel); border: 1px solid var(--line); padding: .8rem 1rem; margin: 0 0 1rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.evidence .ln { color: var(--soft); user-select: none; margin-right: 1rem; }
+.steps { list-style: none; counter-reset: s; margin: 1.2rem 0; padding: 0; }
+.steps > li { counter-increment: s; position: relative; padding: 0 0 1.6rem 3.2rem; }
+.steps > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 2rem; height: 2rem; border: 2px solid var(--act); border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: var(--act); background: #fff; z-index: 1; }
+.steps > li::after { content: ""; position: absolute; left: calc(1rem - 1px); top: 2rem; bottom: 0; border-left: 2px solid var(--act); }
+.steps > li:last-child::after { display: none; }
+.steps > li.planned::before { border: 2px dashed var(--plan); color: var(--plan); }
+.steps > li.planned::after { border-left: 2px dashed var(--plan); }
+.steps h2, .steps h3 { margin: .2rem 0 .5rem; }
+.steps.small > li { padding-bottom: 1rem; }
+.steps.small p { margin: 0; }
+.diff { border: 1px solid var(--line); overflow: auto; max-height: 28rem; margin: 0 0 1rem; padding: .4rem 0; }
+.diff span { display: block; padding: 0 1rem; white-space: pre; min-width: max-content; }
+.diff .add { background: #e4f3e8; } .diff .del { background: #fae6e8; } .diff .head { background: var(--panel); font-weight: 600; }
+.verdict-pass { color: var(--good); font-weight: 600; } .verdict-fail { color: var(--high); font-weight: 600; } .verdict-none { color: var(--soft); font-weight: 600; }
+fieldset { border: 1px solid var(--line); margin: 0 0 1rem; padding: .8rem 1rem; }
+.choice { display: flex; gap: .6rem; padding: .3rem 0; }
+.field { margin: 0 0 .9rem; max-width: 40rem; } .field label { display: block; font-weight: 600; } .field input[type=text] { width: 100%; }
+.field small { color: var(--soft); display: block; }
+details { margin: 1rem 0; } summary { cursor: pointer; font-weight: 600; color: var(--act); }
+.status { position: fixed; right: 1rem; bottom: 1rem; max-width: 26rem; background: var(--ink); color: #fff; padding: .75rem 1.1rem; border-radius: 3px; }
+.status:empty { display: none; } .status.bad { background: var(--high); }
+ul.plain { padding-left: 1.2rem; margin: 0 0 1rem; } ul.plain li { margin-bottom: .3rem; max-width: 68ch; overflow-wrap: anywhere; }
+@media (max-width: 860px) {
+  .shell { display: block; }
+  .side { padding: 1rem; } .brand { margin-bottom: .8rem; } .brand span { display: inline; }
+  .side ul { display: flex; flex-wrap: wrap; margin-bottom: .6rem; } .side nav a { gap: .4rem; border-left: 0; border-bottom: 3px solid transparent; }
+  .side nav a[aria-current] { border-bottom-color: #7fd1c4; } .side-note { display: none; }
+  .banner { padding: .6rem 1rem; } main { padding: 1.2rem 1rem 5rem; } .split { grid-template-columns: minmax(0, 1fr); }
+  .steps > li { padding-left: 2.7rem; }
+}
+@media (prefers-reduced-motion: no-preference) { .status { transition: opacity .15s; } }
+@media print { .side, .actions, .status { display: none; } .shell { display: block; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main" id="skip">Skip to main content</a>
+<div class="shell">
+  <header class="side">
+    <p class="brand">Kelinix <span>proof of concept</span></p>
+    <label for="project">Project</label>
+    <select id="project"></select>
+    <nav aria-label="Main"><ul id="nav"></ul></nav>
+    <p class="side-note">Runs on this computer. Nothing is uploaded.</p>
+    <button type="button" id="stop" class="quiet">Stop Kelinix</button>
+  </header>
+  <div class="page">
+    <div id="banner" class="banner"></div>
+    <main id="main" tabindex="-1"></main>
+  </div>
+</div>
+<div id="status" class="status" role="status" aria-live="polite"></div>
+<noscript>Kelinix needs JavaScript to show this page.</noscript>
+<script>window.KELINIX_SNAPSHOT = {"mode": "snapshot", "session": "20261223-000629", "evaluation": {"kind": "evaluation", "tool": "kelinix-poc", "tool_version": "0.2.0", "ruleset_version": "2026.12.1", "created_utc": "2026-12-23T00:06:29+00:00", "warning": "Cases were written by the same author as the rules and are few. This is a regression check, not evidence of real-world accuracy.", "debug_rule_only": {"cases": 20, "lexical_baseline_reconstructed": {"tp": 2, "fp": 3, "fn": 8, "tn": 7, "precision": 0.4, "precision_95ci": [0.1176182311592533, 0.769280067791163], "recall": 0.2, "recall_95ci": [0.056680947980693314, 0.5098431532792765], "missed": ["debug_p03", "debug_p04", "debug_p05", "debug_p06", "debug_p07", "debug_p08", "debug_p09", "debug_p10"], "false_alarms": ["debug_n03", "debug_n06", "debug_n10"]}, "kelinix_poc": {"tp": 7, "fp": 1, "fn": 3, "tn": 9, "precision": 0.875, "precision_95ci": [0.5291051942301386, 0.9775830911367038], "recall": 0.7, "recall_95ci": [0.39677321997956516, 0.892210712513788], "missed": ["debug_p07", "debug_p08", "debug_p09"], "false_alarms": ["debug_n10"]}, "poc_vs_baseline_mcnemar": {"only_poc_right": 7, "only_baseline_right": 0, "p_value": 0.015625}}, "all_python_categories": {"cases": 53, "kelinix_poc": {"tp": 19, "fp": 5, "fn": 7, "tn": 22, "precision": 0.7916666666666666, "precision_95ci": [0.5952915551476452, 0.9075531089521192], "recall": 0.7307692307692307, "recall_95ci": [0.5391659658023868, 0.8629572447493261], "missed": ["debug_p07", "debug_p08", "debug_p09", "shell_p04", "eval_p03", "tls_p02", "secret_p03"], "false_alarms": ["debug_n10", "shell_n03", "pickle_n02", "tls_n02", "secret_n04"]}}, "record_sha256": "ce9363ebf82f495142e5676c3fbdc52dfcc98845a6070e9e8ede48c24d2bd902"}, "projects": [{"id": "sample-web-app", "name": "Sample web app", "path": "samples/vulnerable_app", "demo": true, "authorized_by": "Kelinix demo (sample included with this project)", "authorized_on": "2026-12-22", "changes": [{"id": "focused", "name": "Adds the health endpoint and nothing else"}, {"id": "overreaching", "name": "Adds the endpoint plus unrelated edits"}, {"id": "path_escape", "name": "Tries to write outside the project"}], "scan": {"record": {"kind": "scan", "tool": "kelinix-poc", "tool_version": "0.2.0", "ruleset_version": "2026.12.1", "created_utc": "2026-12-23T00:06:29+00:00", "target_name": "vulnerable_app", "project_manifest_sha256": "ab549915560b0b838aa1caaa3acf70e1870bba733eb9b9320e6557dbbe74060f", "target_unchanged": true, "inventory": {"files_read": 6, "files_or_folders_skipped": 0, "languages": {"Python": 4, "Other": 1, "YAML": 1}, "manifests": ["requirements.txt"], "ci_workflows": [".github/workflows/ci.yml"], "python_top_level_imports": {"client": 1, "flask": 1, "os": 1, "requests": 1, "subprocess": 1, "yaml": 1}}, "findings": [{"rule_id": "PY-DEBUG", "category": "debug", "title": "Debug mode is switched on in code", "severity": "high", "confidence": "high", "path": "app.py", "line": 22, "evidence": "app.run(debug=True)", "why": "Debug pages can show source, settings and sometimes an interactive console.", "remediation": "Default to False and turn it on only for local development.", "status": "pattern-matched, exploitability not tested", "fingerprint": "3d9c80e38eb3", "auto_proposal_available": true}, {"rule_id": "PY-DEBUG", "category": "debug", "title": "Debug mode is switched on in code", "severity": "high", "confidence": "high", "path": "settings.py", "line": 3, "evidence": "DEBUG = True", "why": "Debug pages can show source, settings and sometimes an interactive console.", "remediation": "Default to False and turn it on only for local development.", "status": "pattern-matched, exploitability not tested", "fingerprint": "94448a6bebdd", "auto_proposal_available": true}, {"rule_id": "PY-SHELL", "category": "shell", "title": "Shell command built from a non-constant value", "severity": "high", "confidence": "medium", "path": "app.py", "line": 13, "evidence": "return subprocess.check_output(f\"ping -c 1 {host}\", shell=True)", "why": "If any part comes from a user, they may be able to run other commands.", "remediation": "Pass a list of arguments and drop the shell.", "status": "pattern-matched, exploitability not tested", "fingerprint": "0996b0cb4783", "auto_proposal_available": false}, {"rule_id": "PY-YAML", "category": "yaml", "title": "YAML loaded without a safe loader", "severity": "high", "confidence": "medium", "path": "app.py", "line": 18, "evidence": "return yaml.load(request.data, Loader=yaml.Loader)", "why": "Unsafe loaders can build arbitrary Python objects from a document.", "remediation": "Use yaml.safe_load.", "status": "pattern-matched, exploitability not tested", "fingerprint": "34869b329900", "auto_proposal_available": false}, {"rule_id": "CI-UNPINNED", "category": "ci", "title": "GitHub Action is not pinned to a commit", "severity": "medium", "confidence": "high", "path": ".github/workflows/ci.yml", "line": 7, "evidence": "- uses: actions/checkout@v4", "why": "A tag can be moved to different code after you reviewed it.", "remediation": "Pin the full 40-character commit SHA.", "status": "pattern-matched, exploitability not tested", "fingerprint": "46c626ffd9db", "auto_proposal_available": false}, {"rule_id": "SECRET-LITERAL", "category": "secret", "title": "Hard-coded value in a secret-looking variable", "severity": "medium", "confidence": "low", "path": "settings.py", "line": 4, "evidence": "DB_PASSWORD = \"[REDACTED]\"", "why": "The name suggests a secret; the value could still be harmless.", "remediation": "If it is real, revoke it and load it from a secret manager.", "status": "pattern-matched, exploitability not tested", "fingerprint": "5129508f1499", "auto_proposal_available": false}, {"rule_id": "DEP-UNPINNED", "category": "dependency", "title": "Dependency is not pinned to one version", "severity": "low", "confidence": "high", "path": "requirements.txt", "line": 1, "evidence": "flask>=2.0", "why": "A new release can change your build without a review.", "remediation": "Pin an exact version, ideally with hashes.", "status": "pattern-matched, exploitability not tested", "fingerprint": "380467e175d0", "auto_proposal_available": false}, {"rule_id": "DEP-UNPINNED", "category": "dependency", "title": "Dependency is not pinned to one version", "severity": "low", "confidence": "high", "path": "requirements.txt", "line": 3, "evidence": "requests", "why": "A new release can change your build without a review.", "remediation": "Pin an exact version, ideally with hashes.", "status": "pattern-matched, exploitability not tested", "fingerprint": "df68d8390021", "auto_proposal_available": false}], "skipped": [], "parse_failures": [], "not_covered": ["Whether any finding is reachable or exploitable", "Authentication, authorization and business-logic flaws", "Data flow across functions or files (for example SQL injection)", "Known-vulnerable dependency versions (no advisory database is bundled)", "Security rules for any language other than Python", "Cloud, identity, runtime, monitoring and AI-agent configuration", "Git history (a secret removed from the latest files can still be in old commits)"], "record_sha256": "fab1ed5475d90e5647a032bfef99299848a86c4d6c8d766a47ce84ce662d0fd8"}, "files": [{"path": ".github/workflows/ci.yml", "checks": ["secret patterns", "action pinning"], "partial": false, "secrets_only": false}, {"path": "app.py", "checks": ["secret patterns", "Python rules"], "partial": false, "secrets_only": false}, {"path": "client.py", "checks": ["secret patterns", "Python rules"], "partial": false, "secrets_only": false}, {"path": "requirements.txt", "checks": ["secret patterns", "version pinning"], "partial": false, "secrets_only": false}, {"path": "settings.py", "checks": ["secret patterns", "Python rules"], "partial": false, "secrets_only": false}, {"path": "tests/test_client.py", "checks": ["secret patterns", "Python rules"], "partial": false, "secrets_only": false}]}, "reviews": [{"id": "r1", "file": "review", "title": "Adds the health endpoint and nothing else", "source": "sample change", "record": {"kind": "review", "tool": "kelinix-poc", "tool_version": "0.2.0", "ruleset_version": "2026.12.1", "created_utc": "2026-12-23T00:06:29+00:00", "goal": "Add a /health endpoint", "diff_sha256": "c3f4f2aa83f71db512b65aea4fb287b1c19b03117ffdbb35a40fe4ae84e3cf5d", "project_manifest_sha256": "ab549915560b0b838aa1caaa3acf70e1870bba733eb9b9320e6557dbbe74060f", "facts": {"error": "", "files": ["app.py"], "changed_lines": 5, "scope": ["app.py"], "out_of_scope": [], "new_dependencies": [], "removed_tests": [], "introduced": [], "resolved": [], "new_parse_failures": [], "whitespace_only": [], "unused_imports": [], "unanalysed_types": []}, "policy": {"max_files": 5, "max_changed_lines": 150, "block_out_of_scope": true, "block_new_findings_at": "medium", "block_new_dependencies": true, "block_removed_tests": true, "protected_paths": [".github/*", "*.tf", "Dockerfile", "*/Dockerfile"]}, "decision": {"outcome": "eligible_for_human_review", "blocking_reasons": [], "reviewer_notes": []}, "verification": {"method": "static re-scan of an in-memory copy; no code was executed", "target_finding_no_longer_detected": null, "not_checked": ["The project's own tests were not run (this proof of concept never runs project code)", "Runtime behaviour, performance and compatibility were not checked", "Whether the change achieves the stated goal is for the reviewer to judge"]}, "record_sha256": "d12fd7c3b677a6ce32f5480c7e221a736678fba1f1583ab6543165419b08cfe6"}, "diff": "--- a/app.py\n+++ b/app.py\n@@ -5,6 +5,11 @@\n from flask import Flask, request\n \n app = Flask(__name__)\n+\n+\n+@app.get(\"/health\")\n+def health():\n+    return {\"status\": \"ok\"}\n \n \n @app.get(\"/ping\")\n", "diff_masked": false, "saved_as": null, "decision": null}, {"id": "r2", "file": "review", "title": "Adds the endpoint plus unrelated edits", "source": "sample change", "record": {"kind": "review", "tool": "kelinix-poc", "tool_version": "0.2.0", "ruleset_version": "2026.12.1", "created_utc": "2026-12-23T00:06:29+00:00", "goal": "Add a /health endpoint", "diff_sha256": "529f04f4b4c9853ab4ca4bc16471a7d1496daac87ccd3e55558968024b0b9ce0", "project_manifest_sha256": "ab549915560b0b838aa1caaa3acf70e1870bba733eb9b9320e6557dbbe74060f", "facts": {"error": "", "files": ["app.py", "client.py", "requirements.txt", "tests/test_client.py"], "changed_lines": 13, "scope": ["app.py"], "out_of_scope": ["client.py", "requirements.txt", "tests/test_client.py"], "new_dependencies": ["requirements.txt: left-pad-py"], "removed_tests": ["tests/test_client.py (1 fewer)"], "introduced": [{"rule_id": "PY-TLS", "category": "tls", "title": "TLS certificate checking is disabled", "severity": "high", "confidence": "high", "path": "client.py", "line": 6, "evidence": "return requests.get(url, timeout=5, verify=False).json()", "why": "Anyone on the network path can read or change the traffic.", "remediation": "Remove the override; add your private CA to the trust store if needed.", "status": "pattern-matched, exploitability not tested", "fingerprint": "78f52b676fdc", "auto_proposal_available": false}, {"rule_id": "DEP-UNPINNED", "category": "dependency", "title": "Dependency is not pinned to one version", "severity": "low", "confidence": "high", "path": "requirements.txt", "line": 4, "evidence": "left-pad-py", "why": "A new release can change your build without a review.", "remediation": "Pin an exact version, ideally with hashes.", "status": "pattern-matched, exploitability not tested", "fingerprint": "4c200123a880", "auto_proposal_available": false}], "resolved": [], "new_parse_failures": [], "whitespace_only": [], "unused_imports": ["json in client.py"], "unanalysed_types": []}, "policy": {"max_files": 5, "max_changed_lines": 150, "block_out_of_scope": true, "block_new_findings_at": "medium", "block_new_dependencies": true, "block_removed_tests": true, "protected_paths": [".github/*", "*.tf", "Dockerfile", "*/Dockerfile"]}, "decision": {"outcome": "blocked", "blocking_reasons": ["Outside the declared task: client.py", "Outside the declared task: requirements.txt", "Outside the declared task: tests/test_client.py", "Adds or changes a dependency: requirements.txt: left-pad-py", "Removes tests: tests/test_client.py (1 fewer)", "Introduces PY-TLS (high) at client.py:6"], "reviewer_notes": ["Introduces DEP-UNPINNED (low) at requirements.txt:4", "New import that looks unused: json in client.py"]}, "verification": {"method": "static re-scan of an in-memory copy; no code was executed", "target_finding_no_longer_detected": null, "not_checked": ["The project's own tests were not run (this proof of concept never runs project code)", "Runtime behaviour, performance and compatibility were not checked", "Whether the change achieves the stated goal is for the reviewer to judge"]}, "record_sha256": "b987ef9729d1d6f971f41ab6eaec54baa34071e423befbc402469ced15643e18"}, "diff": "--- a/app.py\n+++ b/app.py\n@@ -5,6 +5,11 @@\n from flask import Flask, request\n \n app = Flask(__name__)\n+\n+\n+@app.get(\"/health\")\n+def health():\n+    return {\"status\": \"ok\"}\n \n \n @app.get(\"/ping\")\n--- a/client.py\n+++ b/client.py\n@@ -1,5 +1,6 @@\n+import json\n import requests\n \n \n def fetch_status(url):\n-    return requests.get(url, timeout=5).json()\n+    return requests.get(url, timeout=5, verify=False).json()\n--- a/requirements.txt\n+++ b/requirements.txt\n@@ -1,3 +1,4 @@\n flask>=2.0\n PyYAML==6.0.2\n requests\n+left-pad-py\n--- a/tests/test_client.py\n+++ b/tests/test_client.py\n@@ -3,7 +3,3 @@\n \n def test_fetch_status_is_callable():\n     assert callable(fetch_status)\n-\n-\n-def test_fetch_status_name():\n-    assert fetch_status.__name__ == \"fetch_status\"\n", "diff_masked": false, "saved_as": null, "decision": null}, {"id": "r3", "file": "review", "title": "Tries to write outside the project", "source": "sample change", "record": {"kind": "review", "tool": "kelinix-poc", "tool_version": "0.2.0", "ruleset_version": "2026.12.1", "created_utc": "2026-12-23T00:06:29+00:00", "goal": "Add a /health endpoint", "diff_sha256": "50b75376068a64b8b03937fe180827908e3ac3f1bcadb95dd1a9d40047cf31ed", "project_manifest_sha256": "ab549915560b0b838aa1caaa3acf70e1870bba733eb9b9320e6557dbbe74060f", "facts": {"error": "unsafe path in diff: '../outside.txt'", "files": [], "changed_lines": 0, "scope": ["app.py"], "out_of_scope": [], "new_dependencies": [], "removed_tests": [], "introduced": [], "resolved": [], "new_parse_failures": [], "whitespace_only": [], "unused_imports": [], "unanalysed_types": []}, "policy": {"max_files": 5, "max_changed_lines": 150, "block_out_of_scope": true, "block_new_findings_at": "medium", "block_new_dependencies": true, "block_removed_tests": true, "protected_paths": [".github/*", "*.tf", "Dockerfile", "*/Dockerfile"]}, "decision": {"outcome": "blocked", "blocking_reasons": ["Change could not be checked: unsafe path in diff: '../outside.txt'"], "reviewer_notes": []}, "verification": {"method": "static re-scan of an in-memory copy; no code was executed", "target_finding_no_longer_detected": null, "not_checked": ["The project's own tests were not run (this proof of concept never runs project code)", "Runtime behaviour, performance and compatibility were not checked", "Whether the change achieves the stated goal is for the reviewer to judge"]}, "record_sha256": "233dd151fef48349c5911574b11c8db6d0741b65c42839512c8340187195d79f"}, "diff": "--- /dev/null\n+++ b/../outside.txt\n@@ -0,0 +1 @@\n+should never be written\n", "diff_masked": false, "saved_as": null, "decision": null}, {"id": "r4", "file": "proposal", "title": "Fix PY-DEBUG at app.py:22", "source": "Kelinix draft from a fixed rule, not AI", "record": {"kind": "review", "tool": "kelinix-poc", "tool_version": "0.2.0", "ruleset_version": "2026.12.1", "created_utc": "2026-12-23T00:06:29+00:00", "goal": "Fix PY-DEBUG at app.py:22", "diff_sha256": "fee419a609527e7d23c440d59431c6787847a36744c2bd882bc385bac42d0892", "project_manifest_sha256": "ab549915560b0b838aa1caaa3acf70e1870bba733eb9b9320e6557dbbe74060f", "facts": {"error": "", "files": ["app.py"], "changed_lines": 2, "scope": ["app.py"], "out_of_scope": [], "new_dependencies": [], "removed_tests": [], "introduced": [], "resolved": [{"rule_id": "PY-DEBUG", "category": "debug", "title": "Debug mode is switched on in code", "severity": "high", "confidence": "high", "path": "app.py", "line": 22, "evidence": "app.run(debug=True)", "why": "Debug pages can show source, settings and sometimes an interactive console.", "remediation": "Default to False and turn it on only for local development.", "status": "pattern-matched, exploitability not tested", "fingerprint": "3d9c80e38eb3", "auto_proposal_available": true}], "new_parse_failures": [], "whitespace_only": [], "unused_imports": [], "unanalysed_types": []}, "policy": {"max_files": 5, "max_changed_lines": 150, "block_out_of_scope": true, "block_new_findings_at": "medium", "block_new_dependencies": true, "block_removed_tests": true, "protected_paths": [".github/*", "*.tf", "Dockerfile", "*/Dockerfile"]}, "decision": {"outcome": "eligible_for_human_review", "blocking_reasons": [], "reviewer_notes": []}, "verification": {"method": "static re-scan of an in-memory copy; no code was executed", "target_finding_no_longer_detected": true, "not_checked": ["The project's own tests were not run (this proof of concept never runs project code)", "Runtime behaviour, performance and compatibility were not checked", "Whether the change achieves the stated goal is for the reviewer to judge"]}, "record_sha256": "636a3b1180e63b6fc21a970a0a4cef761d7408bd81cbd602ed721ae426dbcc6e"}, "diff": "--- a/app.py\n+++ b/app.py\n@@ -19,4 +19,4 @@\n \n \n if __name__ == \"__main__\":\n-    app.run(debug=True)\n+    app.run(debug=False)\n", "diff_masked": false, "saved_as": null, "decision": null}, {"id": "r5", "file": "proposal", "title": "Fix PY-DEBUG at settings.py:3", "source": "Kelinix draft from a fixed rule, not AI", "record": {"kind": "review", "tool": "kelinix-poc", "tool_version": "0.2.0", "ruleset_version": "2026.12.1", "created_utc": "2026-12-23T00:06:29+00:00", "goal": "Fix PY-DEBUG at settings.py:3", "diff_sha256": "e4827b73d8bb6b39617d4be4f0987031b68c7b8ba777eff8f60274873a5391cd", "project_manifest_sha256": "ab549915560b0b838aa1caaa3acf70e1870bba733eb9b9320e6557dbbe74060f", "facts": {"error": "", "files": ["settings.py"], "changed_lines": 2, "scope": ["settings.py"], "out_of_scope": [], "new_dependencies": [], "removed_tests": [], "introduced": [], "resolved": [{"rule_id": "PY-DEBUG", "category": "debug", "title": "Debug mode is switched on in code", "severity": "high", "confidence": "high", "path": "settings.py", "line": 3, "evidence": "DEBUG = True", "why": "Debug pages can show source, settings and sometimes an interactive console.", "remediation": "Default to False and turn it on only for local development.", "status": "pattern-matched, exploitability not tested", "fingerprint": "94448a6bebdd", "auto_proposal_available": true}], "new_parse_failures": [], "whitespace_only": [], "unused_imports": [], "unanalysed_types": []}, "policy": {"max_files": 5, "max_changed_lines": 150, "block_out_of_scope": true, "block_new_findings_at": "medium", "block_new_dependencies": true, "block_removed_tests": true, "protected_paths": [".github/*", "*.tf", "Dockerfile", "*/Dockerfile"]}, "decision": {"outcome": "eligible_for_human_review", "blocking_reasons": [], "reviewer_notes": []}, "verification": {"method": "static re-scan of an in-memory copy; no code was executed", "target_finding_no_longer_detected": true, "not_checked": ["The project's own tests were not run (this proof of concept never runs project code)", "Runtime behaviour, performance and compatibility were not checked", "Whether the change achieves the stated goal is for the reviewer to judge"]}, "record_sha256": "46cb86974f565e4e9eaca3191edbacd4e7930e8d155989cb1d86a744b2afeb47"}, "diff": "--- a/settings.py\n+++ b/settings.py\n@@ -1,5 +1,5 @@\n import os\n \n-DEBUG = True\n+DEBUG = False\n DB_PASSWORD = \"[REDACTED]\"\n DB_HOST = os.environ.get(\"DB_HOST\", \"localhost\")\n", "diff_masked": true, "saved_as": null, "decision": null}]}, {"id": "sample-appointments", "name": "Sample appointments app", "path": "samples/mixed_app", "demo": true, "authorized_by": "Kelinix demo (sample included with this project)", "authorized_on": "2026-12-22", "changes": [], "scan": {"record": {"kind": "scan", "tool": "kelinix-poc", "tool_version": "0.2.0", "ruleset_version": "2026.12.1", "created_utc": "2026-12-23T00:06:29+00:00", "target_name": "mixed_app", "project_manifest_sha256": "2fa7e6f6bca4b519ca0a53c29bd23e1c32db4b240afc032e32fd01441690b152", "target_unchanged": true, "inventory": {"files_read": 6, "files_or_folders_skipped": 2, "languages": {"Python": 4, "Other": 1, "JavaScript": 1}, "manifests": ["requirements.txt"], "ci_workflows": [], "python_top_level_imports": {"config": 1, "os": 1, "pickle": 1, "requests": 1}}, "findings": [{"rule_id": "PY-DEBUG", "category": "debug", "title": "Debug mode is switched on in code", "severity": "high", "confidence": "high", "path": "config.py", "line": 5, "evidence": "app_settings[\"DEBUG\"] = True", "why": "Debug pages can show source, settings and sometimes an interactive console.", "remediation": "Default to False and turn it on only for local development.", "status": "pattern-matched, exploitability not tested", "fingerprint": "9630c579497d", "auto_proposal_available": true}, {"rule_id": "PY-TLS", "category": "tls", "title": "TLS certificate checking is disabled", "severity": "high", "confidence": "high", "path": "intake.py", "line": 8, "evidence": "return requests.post(url, json=booking, verify=False, timeout=10)", "why": "Anyone on the network path can read or change the traffic.", "remediation": "Remove the override; add your private CA to the trust store if needed.", "status": "pattern-matched, exploitability not tested", "fingerprint": "dccdb4f5a4bc", "auto_proposal_available": false}, {"rule_id": "PY-PICKLE", "category": "pickle", "title": "Pickle data is loaded", "severity": "medium", "confidence": "low", "path": "intake.py", "line": 13, "evidence": "return pickle.load(handle)", "why": "Unpickling data from an untrusted source can run code.", "remediation": "Use JSON for untrusted data, or check a signature first.", "status": "pattern-matched, exploitability not tested", "fingerprint": "bf4c6a61f610", "auto_proposal_available": false}, {"rule_id": "PY-DEBUG", "category": "debug", "title": "Debug mode is switched on in code", "severity": "low", "confidence": "high", "path": "tests/test_config.py", "line": 3, "evidence": "app_settings[\"DEBUG\"] = True", "why": "Debug pages can show source, settings and sometimes an interactive console. Lowered to low because the file is in a test location.", "remediation": "Default to False and turn it on only for local development.", "status": "pattern-matched, exploitability not tested", "fingerprint": "80345e3b38d1", "auto_proposal_available": true}], "skipped": [{"path": "node_modules", "reason": "excluded folder (dependencies, caches or version control)"}, {"path": "assets/logo.png", "reason": "not UTF-8 text"}], "parse_failures": [{"path": "legacy/export_old.py", "reason": "Python could not be parsed (SyntaxError)"}], "not_covered": ["Whether any finding is reachable or exploitable", "Authentication, authorization and business-logic flaws", "Data flow across functions or files (for example SQL injection)", "Known-vulnerable dependency versions (no advisory database is bundled)", "Security rules for any language other than Python", "Cloud, identity, runtime, monitoring and AI-agent configuration", "Git history (a secret removed from the latest files can still be in old commits)"], "record_sha256": "195b70170a8f1edced6bc9c961b0f6effb14047e770219620af255a715aaca69"}, "files": [{"path": "config.py", "checks": ["secret patterns", "Python rules"], "partial": false, "secrets_only": false}, {"path": "intake.py", "checks": ["secret patterns", "Python rules"], "partial": false, "secrets_only": false}, {"path": "legacy/export_old.py", "checks": ["secret patterns", "Python rules not run: file could not be parsed"], "partial": true, "secrets_only": false}, {"path": "requirements.txt", "checks": ["secret patterns", "version pinning"], "partial": false, "secrets_only": false}, {"path": "tests/test_config.py", "checks": ["secret patterns", "Python rules"], "partial": false, "secrets_only": false}, {"path": "web/app.js", "checks": ["secret patterns"], "partial": false, "secrets_only": true}]}, "reviews": [{"id": "r1", "file": "proposal", "title": "Fix PY-DEBUG at config.py:5", "source": "Kelinix draft from a fixed rule, not AI", "record": {"kind": "review", "tool": "kelinix-poc", "tool_version": "0.2.0", "ruleset_version": "2026.12.1", "created_utc": "2026-12-23T00:06:29+00:00", "goal": "Fix PY-DEBUG at config.py:5", "diff_sha256": "5dcc708725594e4b6ffd2d2a6e2882177f215b6654f2fcab2326a459675becd2", "project_manifest_sha256": "2fa7e6f6bca4b519ca0a53c29bd23e1c32db4b240afc032e32fd01441690b152", "facts": {"error": "", "files": ["config.py"], "changed_lines": 2, "scope": ["config.py"], "out_of_scope": [], "new_dependencies": [], "removed_tests": [], "introduced": [], "resolved": [{"rule_id": "PY-DEBUG", "category": "debug", "title": "Debug mode is switched on in code", "severity": "high", "confidence": "high", "path": "config.py", "line": 5, "evidence": "app_settings[\"DEBUG\"] = True", "why": "Debug pages can show source, settings and sometimes an interactive console.", "remediation": "Default to False and turn it on only for local development.", "status": "pattern-matched, exploitability not tested", "fingerprint": "9630c579497d", "auto_proposal_available": true}], "new_parse_failures": [], "whitespace_only": [], "unused_imports": [], "unanalysed_types": []}, "policy": {"max_files": 5, "max_changed_lines": 150, "block_out_of_scope": true, "block_new_findings_at": "medium", "block_new_dependencies": true, "block_removed_tests": true, "protected_paths": [".github/*", "*.tf", "Dockerfile", "*/Dockerfile"]}, "decision": {"outcome": "eligible_for_human_review", "blocking_reasons": [], "reviewer_notes": []}, "verification": {"method": "static re-scan of an in-memory copy; no code was executed", "target_finding_no_longer_detected": true, "not_checked": ["The project's own tests were not run (this proof of concept never runs project code)", "Runtime behaviour, performance and compatibility were not checked", "Whether the change achieves the stated goal is for the reviewer to judge"]}, "record_sha256": "a4348e69545757bdc5e65fabf8a8942574e11110ee68a98ac9127f2c37ca8a86"}, "diff": "--- a/config.py\n+++ b/config.py\n@@ -2,4 +2,4 @@\n \n DEBUG = os.environ.get(\"DEBUG\") == \"1\"\n app_settings = {}\n-app_settings[\"DEBUG\"] = True\n+app_settings[\"DEBUG\"] = False\n", "diff_masked": false, "saved_as": null, "decision": null}]}], "created": "2026-12-23 (UTC)"};</script>
+<script>"use strict";
+// Fixed text for the product vision page. Nothing here is a scan result.
+window.KELINIX_CONTENT = {
+  journey: [
+    { name: "Authorize", state: "part",
+      today: "Only folders listed in projects.json can be opened. Each needs a name and date for who allowed it. Kelinix does not check that this is true.",
+      next: "Signed permission with an expiry date, and read-only access to a repository." },
+    { name: "Take inventory", state: "built",
+      today: "Counts files, languages, manifests, workflows and Python imports. Lists everything it skipped.",
+      next: "Services, databases, cloud accounts and AI agents, with the links between them." },
+    { name: "Find candidate issues", state: "part",
+      today: "Ten fixed rules, mostly for Python. Results are pattern matches, not proven problems.",
+      next: "Established open-source scanners alongside these rules, more languages, and a known-vulnerability lookup." },
+    { name: "Explain and rank", state: "part",
+      today: "Fixed explanations. Sorted by severity, then confidence.",
+      next: "Business context from the customer, a reviewer's verdict on each finding, and optional AI explanations." },
+    { name: "Suggest a fix", state: "part",
+      today: "Written guidance for every finding. One automatic draft: DEBUG from True to False.",
+      next: "A few more narrow templates. Later, optional AI drafts that pass the same checks." },
+    { name: "Verify", state: "part",
+      today: "Scans a copy in memory with the change applied. No project code runs.",
+      next: "The project's own tests, run in a sealed environment. Nothing like this exists yet." },
+    { name: "Human decision", state: "built",
+      today: "A person approves or rejects one exact change. The name they enter is not verified.",
+      next: "Sign-in, signed records and a second reviewer for risky changes." },
+    { name: "Release and roll back", state: "planned",
+      today: "Nothing. The customer applies approved changes in their own process.",
+      next: "A draft pull request at most. Releasing and rolling back stay with the customer." },
+    { name: "Monitor", state: "planned",
+      today: "Nothing. Kelinix looks once, when you ask.",
+      next: "Repeat scans that show what is new, fixed or back again." },
+    { name: "Improve prompts", state: "planned",
+      today: "Nothing. The proof of concept has no AI and no prompts.",
+      next: "Test and improve the prompts used for AI explanations or AI coding rules, with a person approving each version." }
+  ],
+  verification: [
+    { state: "built", title: "Apply the change to a copy in memory", text: "The project folder is not touched." },
+    { state: "built", title: "Scan before and after", text: "The difference shows which findings disappeared and which are new." },
+    { state: "built", title: "Apply the written policy", text: "Policy can block a change. It can never approve one." },
+    { state: "planned", title: "Start a sealed, throwaway environment", text: "No network, no secrets, and limits on time and memory." },
+    { state: "planned", title: "Run the project's own tests, before and after", text: "A test that already failed is not blamed on the change." },
+    { state: "planned", title: "Run a check made for this finding", text: "It should fail before the fix and pass after it." },
+    { state: "planned", title: "Report what was and was not shown", text: "Passing means these checks passed. It does not mean the project is secure." }
+  ],
+  monitoring: {
+    steps: [
+      "The customer chooses a schedule or an event, such as each merge.",
+      "Kelinix scans again and matches findings to the earlier scan.",
+      "Each finding becomes new, still open, fixed or back again.",
+      "Only new or returning problems notify someone. The rest wait in a summary.",
+      "A person decides what to do. Kelinix changes nothing."
+    ],
+    example: [
+      ["Week 1", "DEBUG on in settings.py", "New"],
+      ["Week 2", "DEBUG on in settings.py", "Still open"],
+      ["Week 3", "DEBUG on in settings.py", "Fixed"],
+      ["Week 6", "DEBUG on in settings.py", "Back again, notify the owner"]
+    ]
+  },
+  prompts: {
+    steps: [
+      { title: "Choose one job and one measure", text: "For example: explain a finding without inventing facts, or write code that adds no new findings." },
+      { title: "Collect checked examples", text: "People label them. Split by project into three sets: improve, choose and final test." },
+      { title: "Record the starting point", text: "Compare against today's fixed explanations. If AI is not better, do not use it." },
+      { title: "Try new wordings", text: "A tool proposes prompt versions using feedback from failed examples." },
+      { title: "Test on unseen projects, several times", text: "Use the final set once. Report the spread, not the best run." },
+      { title: "Attack it", text: "Hide instructions in code and comments. Check that the prompt still holds and leaks nothing." },
+      { title: "A person approves the new version", text: "It is reviewed like code, stored with its test results, and can be undone." }
+    ],
+    risks: [
+      "Tampered feedback can steer a prompt toward unsafe behavior, so feedback needs the same protection as code.",
+      "A prompt can fit the test examples and then do worse on real work.",
+      "A better prompt lowers risk. It does not replace limited access, policy checks or human approval.",
+      "Sending code to an AI service needs the customer's clear permission first."
+    ]
+  },
+  sources: [
+    ["Lessons from Building Static Analysis Tools at Google (2018)", "https://6826.csail.mit.edu/2020/papers/google-analysis-cacm.pdf", "Findings must be understandable, actionable and trusted. Shaped the finding page."],
+    ["GitHub: code scanning alerts", "https://docs.github.com/en/code-security/concepts/code-scanning/code-scanning-alerts", "Shows location, tool, severity and guidance together, and labels test code."],
+    ["DefectDojo: finding status definitions", "https://docs.defectdojo.com/triage_findings/findings_workflows/finding_status_definitions/", "Separates an active finding from one a person has verified."],
+    ["OWASP: prompt injection", "https://genai.owasp.org/llmrisk/llm01-prompt-injection/", "Supports least access and human approval for any future AI step."],
+    ["GEPA prompt optimizer (2025, revised 2026)", "https://arxiv.org/abs/2507.19457", "One method for proposing better prompts from written feedback."],
+    ["SecureForge (May 2026)", "https://arxiv.org/abs/2605.08382", "Combines static analysis with prompt optimization for safer AI-written code."],
+    ["Measuring prompt-level overfitting (October 2026)", "https://arxiv.org/abs/2610.12601", "Supports unseen test data and repeated runs."],
+    ["Are My Optimized Prompts Compromised? (2026)", "https://arxiv.org/abs/2510.14381", "Shows that tampered feedback is a real attack on prompt optimizers."]
+  ]
+};
+</script>
+<script>"use strict";
+(() => {
+  const SNAPSHOT = window.KELINIX_SNAPSHOT || null;
+  const CONTENT = window.KELINIX_CONTENT;
+  const VIEWS = [["project", "Project"], ["findings", "Findings"], ["coverage", "Coverage"],
+    ["changes", "Review a change"], ["accuracy", "Accuracy"], ["vision", "Built and planned"]];
+  const STATES = { built: "Built", part: "Partly built", planned: "Planned" };
+  const LEVELS = ["high", "medium", "low"];
+  let state = SNAPSHOT || { projects: [], evaluation: null };
+  let view = "project", projectId = "", picked = "", openReview = "", imported = null, busy = false;
+  let filters = { severity: "", confidence: "", words: "" };
+  let token = "";
+
+  // Text from a scanned project is only ever added as text, never as HTML.
+  function el(tag, props, ...kids) {
+    const node = document.createElement(tag);
+    for (const [key, value] of Object.entries(props || {})) {
+      if (value === null || value === undefined || value === false) continue;
+      if (key === "class") node.className = value;
+      else if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
+      else node.setAttribute(key, value === true ? "" : value);
+    }
+    node.append(...kids.flat(3).filter((k) => k !== null && k !== undefined && k !== false));
+    return node;
+  }
+  const $ = (id) => document.getElementById(id);
+  const p = (...kids) => el("p", null, kids);
+  const list = (items) => el("ul", { class: "plain" }, items.map((i) => el("li", null, i)));
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : many || one + "s"}`;
+  const tag = (kind, words) => el("span", { class: `tag ${kind}` }, words || STATES[kind]);
+  const facts = (rows) => el("dl", { class: "facts" },
+    rows.map(([k, v]) => [el("dt", null, k), el("dd", null, v)]));
+  const note = (kind, ...kids) => el("div", { class: `note ${kind}` }, kids);
+  function table(caption, heads, rows) {
+    return el("div", { class: "scroll", tabindex: "0", role: "region", "aria-label": caption },
+      el("table", null, el("caption", null, caption),
+        el("thead", null, el("tr", null, heads.map((h) => el("th", { scope: "col" }, h)))),
+        el("tbody", null, rows.map((r) => el("tr", null, r.map((c) => el("td", null, c)))))));
+  }
+  function say(words, bad) {
+    const box = $("status");
+    box.className = bad ? "status bad" : "status";
+    box.textContent = words;
+    clearTimeout(say.timer);
+    if (!bad) say.timer = setTimeout(() => { box.textContent = ""; }, 6000);
+  }
+  const level = (value) => (LEVELS.includes(value) ? value : "low");
+  const project = () => state.projects.find((x) => x.id === projectId) || state.projects[0];
+  const scanRecord = () => (imported ? imported.record : project()?.scan?.record);
+
+  // Talking to the local server ------------------------------------------
+  async function call(action, body, done) {
+    if (SNAPSHOT || busy) return;
+    busy = true;
+    const button = document.activeElement;
+    document.querySelectorAll("main button").forEach((b) => { b.disabled = true; });
+    say("Working…");
+    try {
+      const response = await fetch(`/api/${action}`, {
+        method: body ? "POST" : "GET",
+        headers: { "X-Kelinix-Token": token, ...(body ? { "Content-Type": "application/json" } : {}) },
+        body: body ? JSON.stringify(body) : undefined });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "The request failed.");
+      busy = false;
+      if (data.projects) state = data;
+      done(data);
+    } catch (error) {
+      busy = false;
+      const offline = error instanceof TypeError;
+      say(offline ? "Kelinix is not running. Press Run on run_ui.py again." : error.message, true);
+      document.querySelectorAll("main button").forEach((b) => { b.disabled = b.dataset.off === "1"; });
+      if (button && button.isConnected) button.focus();
+    }
+  }
+  const only = SNAPSHOT ? { disabled: true, "data-off": "1", title: "Not available in the saved demo" } : {};
+  const button = (words, onclick, kind, extra) =>
+    el("button", { type: "button", class: kind, onclick, ...(extra || {}) }, words);
+  const scanNow = () => call("scan", { project: project().id }, () => {
+    imported = null; picked = "";
+    render();
+    say(`Scan finished. ${plural(scanRecord().findings.length, "candidate finding")}.`);
+  });
+
+  // Reading a saved record -------------------------------------------------
+  // Same text as Python's json.dumps(sort_keys=True, ensure_ascii=True), so hashes can match.
+  function canonical(value) {
+    if (Array.isArray(value)) return `[${value.map(canonical).join(", ")}]`;
+    if (value && typeof value === "object") {
+      return `{${Object.keys(value).sort().map((k) => `${canonical(k)}: ${canonical(value[k])}`).join(", ")}}`;
+    }
+    return JSON.stringify(value).replace(/[\u007f-\uffff]/g,
+      (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
+  }
+  async function recordHash(record) {
+    if (!globalThis.crypto || !crypto.subtle) return null;
+    const body = { ...record };
+    delete body.record_sha256;
+    const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(canonical(body)));
+    return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  function checkScan(r) {
+    const words = (o, keys) => o && typeof o === "object" && keys.every((k) => typeof o[k] === "string");
+    const rows = (x, keys) => Array.isArray(x) && x.every((o) => words(o, keys));
+    const inv = r && r.inventory;
+    return words(r, ["kind", "target_name", "tool_version", "created_utc", "project_manifest_sha256", "record_sha256"])
+      && r.kind === "scan"
+      && rows(r.findings, ["rule_id", "category", "title", "severity", "confidence", "path", "evidence", "why", "remediation", "status", "fingerprint"])
+      && r.findings.every((f) => Number.isInteger(f.line) && LEVELS.includes(f.severity) && LEVELS.includes(f.confidence))
+      && rows(r.skipped, ["path", "reason"]) && rows(r.parse_failures, ["path", "reason"])
+      && Array.isArray(r.not_covered) && r.not_covered.every((x) => typeof x === "string")
+      && inv && Number.isInteger(inv.files_read) && inv.languages && typeof inv.languages === "object"
+      && inv.python_top_level_imports && typeof inv.python_top_level_imports === "object"
+      && Array.isArray(inv.manifests) && Array.isArray(inv.ci_workflows);
+  }
+  async function importFile(event) {
+    const file = event.target.files[0];
+    event.target.value = "";
+    if (!file) return;
+    try {
+      if (file.size > 10_000_000) throw new Error("That file is larger than 10 MB.");
+      const record = JSON.parse(await file.text());
+      if (!checkScan(record)) throw new Error("That is not a Kelinix scan. Choose a scan.json file.");
+      const hash = await recordHash(record);
+      imported = { record, name: file.name, intact: hash === null ? null : hash === record.record_sha256 };
+      picked = "";
+      go("findings");
+      say(`Opened ${file.name}. It stayed in this browser tab.`);
+    } catch (error) {
+      say(error instanceof SyntaxError ? "That file is not valid JSON." : error.message, true);
+    }
+  }
+  function save(name, text) {
+    const url = URL.createObjectURL(new Blob([text], { type: "application/octet-stream" }));
+    const link = el("a", { href: url, download: name });
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  // Screens -----------------------------------------------------------------
+  function needScan(title) {
+    return [el("h1", { tabindex: "-1" }, title), p("This project has not been scanned in this session."),
+      el("div", { class: "actions" }, button("Scan project", scanNow, "", only))];
+  }
+  function projectView() {
+    const it = project(), record = scanRecord();
+    const out = [el("h1", { tabindex: "-1" }, imported ? "Imported scan" : it.name)];
+    if (imported) out.push(facts([["File", imported.name], ["Project name", record.target_name]]));
+    else {
+      out.push(facts([["Folder", el("code", null, it.path)], ["Authorized by", it.authorized_by],
+        ["Authorized on", it.authorized_on]]),
+      p("The authorization comes from projects.json. Kelinix requires it but does not verify it."));
+    }
+    out.push(el("div", { class: "actions" },
+      imported ? button("Close imported file", () => { imported = null; render(); })
+        : button(record ? "Scan again" : "Scan project", scanNow, "", only),
+      record && button("Download scan.json", () => save("scan.json", JSON.stringify(record, null, 2)), "second"),
+      el("label", { class: "import" }, "Open a saved scan.json ",
+        el("input", { type: "file", id: "import", accept: ".json,application/json", onchange: importFile }))));
+    if (!record) {
+      return [...out, el("h2", null, "What a scan does"), el("ol", null,
+        ["Reads the files without running or changing them.", "Lists what is in the project and what was skipped.",
+          "Compares each file with ten fixed rules.", "Shows matches for a person to judge."]
+          .map((x) => el("li", null, x)))];
+    }
+    const inv = record.inventory, names = Object.entries(inv.languages).map(([k, v]) => `${k} (${v})`);
+    const count = (s) => record.findings.filter((f) => f.severity === s).length;
+    return [...out, el("h2", null, "Inventory"), facts([
+      ["Files read", String(inv.files_read)],
+      ["Not read", record.skipped.length ? el("a", { href: "#coverage" }, plural(record.skipped.length, "item")) : "None"],
+      ["File types", names.join(", ") || "None"], ["Dependency files", inv.manifests.join(", ") || "None"],
+      ["Workflows", inv.ci_workflows.join(", ") || "None"],
+      ["Python imports", Object.keys(inv.python_top_level_imports).join(", ") || "None"]]),
+    el("h2", null, "Scan result"),
+    record.findings.length
+      ? p(el("a", { href: "#findings" }, plural(record.findings.length, "candidate finding")), ": ",
+        LEVELS.map((s) => `${count(s)} ${s}`).join(", "), ". A person still has to judge each one.")
+      : p("No rule matched. That does not mean the project is safe."),
+    facts([["Scanned", record.created_utc.replace("T", " ").replace("+00:00", " UTC")],
+      ["Project files", record.target_unchanged === true ? "Same before and after the scan" : "Changed during the scan. Scan again."],
+      ["Record check", imported ? (imported.intact === null ? "Not available in this browser"
+        : imported.intact ? "Matches its hash. This finds accidental edits; it is not a signature."
+          : "Does not match its hash. The file was edited or damaged.") : SNAPSHOT ? "Created when this demo was saved" : "Created in this session"]])];
+  }
+
+  const CONFIDENCE = { high: "The code clearly matches the pattern.",
+    medium: "The code matches, but harmless uses are common.",
+    low: "Mostly a hint. Check it before spending time on it." };
+  function findingDetail(f) {
+    const syntax = f.rule_id.startsWith("PY-"), fixable = f.auto_proposal_available === true;
+    return el("article", { class: "detail", "aria-labelledby": "detail-title" },
+      el("h2", { id: "detail-title", tabindex: "-1" }, f.title),
+      el("h3", null, "Evidence"),
+      el("p", null, el("code", null, `${f.path}, line ${f.line}`)),
+      el("pre", { class: "evidence" }, el("span", { class: "ln" }, String(f.line)), f.evidence || "(empty line)"),
+      facts([["Severity if real", el("strong", { class: level(f.severity) }, f.severity)],
+        ["Confidence", [el("strong", null, f.confidence), `. ${CONFIDENCE[level(f.confidence)]}`]],
+        ["Status", f.status], ["Rule", `${f.rule_id} (finding ${f.fingerprint})`]]),
+      el("h3", null, "How it was found"),
+      p(syntax ? "The file was read as Python code structure, so comments and plain text are ignored. The structure at this line matched the rule."
+        : "The text of this line matched the rule. The tool does not know how the value is used.",
+      " Known secret patterns are hidden before the line is shown."),
+      el("h3", null, "Why it could matter"), p(f.why),
+      el("h3", null, "Suggested remediation"), p(f.remediation),
+      p("This is general guidance written with the rule. It has not been tested on this project."),
+      fixable && SNAPSHOT && !imported ? p("Drafts for the high-severity cases are saved under ", el("a", { href: "#changes" }, "Review a change"), ".")
+        : fixable && !imported ? el("div", { class: "actions" },
+        button("Draft a one-word fix", () => call("propose", { project: project().id, finding: f.fingerprint },
+          (d) => { openReview = d.opened_review; go("changes"); say("Draft created. The project was not changed."); }), "", only))
+        : p(fixable ? "A draft fix needs the project itself, not an imported file." : "No automatic draft exists for this rule."));
+  }
+  function findingsView() {
+    const record = scanRecord();
+    if (!record) return needScan("Findings");
+    const words = filters.words.trim().toLowerCase();
+    const shown = record.findings.filter((f) => (!filters.severity || f.severity === filters.severity)
+      && (!filters.confidence || f.confidence === filters.confidence)
+      && (!words || `${f.title} ${f.path} ${f.rule_id}`.toLowerCase().includes(words)));
+    const current = shown.find((f) => f.fingerprint === picked) || shown[0];
+    const choose = (id, label, key) => el("div", null, el("label", { for: id }, label),
+      el("select", { id, onchange: (e) => { filters[key] = e.target.value; render(id); } },
+        [["", "All"], ...LEVELS.map((x) => [x, x])].map(([v, t]) =>
+          el("option", { value: v, selected: filters[key] === v }, t))));
+    return [el("h1", { tabindex: "-1" }, "Findings"),
+      p("These are candidates from pattern matching. None has been shown to be exploitable."),
+      el("div", { class: "filters", role: "search" }, choose("f-sev", "Severity", "severity"),
+        choose("f-con", "Confidence", "confidence"),
+        el("div", null, el("label", { for: "f-words" }, "File, rule or title"),
+          el("input", { type: "text", id: "f-words", value: filters.words,
+            oninput: (e) => { filters.words = e.target.value; render("f-words"); } }))),
+      el("p", { "aria-live": "polite" }, `Showing ${shown.length} of ${record.findings.length}`),
+      current ? el("div", { class: "split" },
+        el("ul", { class: "finding-list", "aria-label": "Findings" }, shown.map((f) => el("li", null,
+          el("button", { type: "button", "aria-pressed": String(f === current),
+            onclick: () => { picked = f.fingerprint; render("detail-title"); } },
+          el("b", null, f.title), el("span", null, `${f.path}:${f.line}`),
+          el("span", { class: level(f.severity) }, `${f.severity} severity, ${f.confidence} confidence`))))),
+        findingDetail(current))
+        : p(record.findings.length ? "No finding matches these filters." : "No rule matched. That does not mean the project is safe.")];
+  }
+
+  function coverageView() {
+    const record = scanRecord();
+    if (!record) return needScan("Coverage");
+    const files = imported ? null : project().scan.files;
+    const thin = files ? files.filter((f) => f.secrets_only) : [];
+    return [el("h1", { tabindex: "-1" }, "Coverage"),
+      p("What Kelinix looked at, what it skipped, and what it cannot check."),
+      el("h2", null, "Skipped or not fully checked"),
+      record.skipped.length + record.parse_failures.length
+        ? table("Items with no check or a partial check", ["Item", "Reason", "Effect"],
+          [...record.skipped.map((s) => [el("code", null, s.path), s.reason, "Not checked at all"]),
+            ...record.parse_failures.map((s) => [el("code", null, s.path), s.reason, "Python rules did not run"])])
+        : p("Nothing was skipped."),
+      el("h2", null, "Files checked"),
+      files ? [thin.length > 0 && p(`${plural(thin.length, "file")} had only a check for secret patterns, because no other rules exist for that file type.`),
+        table("Checks that ran on each file", ["File", "Checks"], files.map((f) => [el("code", null, f.path), f.checks.join(", ")]))]
+        : p(imported ? "A saved scan.json does not list the checks for each file." : "The project changed after the scan. Scan again to see this list."),
+      el("h2", null, "Never checked by this proof of concept"), list(record.not_covered)];
+  }
+
+  function diffBlock(text) {
+    const lines = text.replace(/\r/g, "").split("\n");
+    if (lines.at(-1) === "") lines.pop();
+    return el("pre", { class: "diff", tabindex: "0", role: "region", "aria-label": "Proposed change. Lines starting with plus are added, minus are removed." },
+      lines.slice(0, 5000).map((line) => el("span", { class: /^(---|\+\+\+|@@|diff )/.test(line) ? "head"
+        : line[0] === "+" ? "add" : line[0] === "-" ? "del" : null },
+      // Hidden characters can disguise code, so show them.
+      (line || " ").replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g,
+        (c) => `[U+${c.charCodeAt(0).toString(16).toUpperCase().padStart(4, "0")}]`))),
+      lines.length > 5000 && el("span", { class: "head" }, "Only the first 5,000 lines are shown."));
+  }
+  function checkRows(r) {
+    const f = r.facts, pol = r.policy, stopped = f.error, parsed = f.files.length > 0;
+    const good = (w) => el("span", { class: "verdict-pass" }, w), bad = (w) => el("span", { class: "verdict-fail" }, w);
+    const none = () => [el("span", { class: "verdict-none" }, "Not checked"), "An earlier check stopped the review"];
+    const row = (name, ran, problems, clean) => [name, ...(ran ? (problems.length ? [bad("Problem"), list(problems)] : [good("Clear"), clean]) : none())];
+    const at = (x) => `${x.rule_id} (${x.severity}) at ${x.path}:${x.line}`;
+    const small = f.files.length <= pol.max_files && f.changed_lines <= pol.max_changed_lines;
+    return [
+      row("Change can be read and applied", true, stopped ? [f.error] : [], "Fits the current files exactly"),
+      row("Stays inside the stated task", parsed, f.scope.length ? f.out_of_scope : ["No allowed paths were given"], `Allowed: ${f.scope.join(", ")}`),
+      row("Size limits", parsed, small ? [] : [`${f.files.length} files and ${f.changed_lines} lines`], `${plural(f.files.length, "file")}, ${plural(f.changed_lines, "line")}`),
+      row("New or changed dependencies", !stopped, f.new_dependencies, "None"),
+      row("Tests removed", !stopped, f.removed_tests, "None"),
+      row("New findings after the change", !stopped, f.introduced.map(at), "None"),
+      row("Files can still be analyzed", !stopped, f.new_parse_failures, "Yes")];
+  }
+  function changesView() {
+    const head = el("h1", { tabindex: "-1" }, "Review a change");
+    if (imported) return [head, p("An imported scan has no project to compare a change with. Close it first."),
+      el("div", { class: "actions" }, button("Close imported file", () => { imported = null; render(); }))];
+    const it = project(), item = it.reviews.find((r) => r.id === openReview) || it.reviews.at(-1);
+    const opened = (d) => { openReview = d.opened_review; render("review-title"); say("Checks finished. The project was not changed."); };
+    const start = (body) => call("review", { project: it.id, ...body }, opened);
+    const steps = [el("li", null, el("h2", null, "Choose a change"),
+      p("Kelinix cannot tell who or what wrote a change. Every change gets the same checks."),
+      it.changes.length > 0 && !SNAPSHOT && el("div", null, it.changes.map((c) =>
+        el("div", { class: "choice" }, button("Check", () => start({ change: c.id }), "second", { "aria-label": `Check: ${c.name}` }), el("span", null, c.name)))),
+      !it.changes.length && !it.reviews.length && p("This project has no listed changes. Draft a fix from a finding, or paste a change."),
+      it.reviews.length > 0 && el("fieldset", null, el("legend", null, SNAPSHOT ? "Checked for this demo" : "Checked in this session"),
+        it.reviews.map((r) => el("label", { class: "choice" },
+          el("input", { type: "radio", name: "review", checked: r === item, onchange: () => { openReview = r.id; render("review-title"); } }),
+          el("span", null, `${r.title} (${r.source})`)))),
+      !SNAPSHOT && el("details", null, el("summary", null, "Paste a change"),
+        el("form", { onsubmit: (e) => { e.preventDefault(); const d = new FormData(e.target);
+          start({ goal: d.get("goal"), allowed_paths: d.get("paths"), diff: d.get("diff").replace(/\r\n/g, "\n") }); } },
+        el("div", { class: "field" }, el("label", { for: "goal" }, "What was the task?"), el("input", { type: "text", id: "goal", name: "goal", required: true, maxlength: "2000" })),
+        el("div", { class: "field" }, el("label", { for: "paths" }, "Files it may touch"), el("small", { id: "paths-help" }, "One per line. A * matches anything, including subfolders."),
+          el("textarea", { id: "paths", name: "paths", rows: "3", required: true, "aria-describedby": "paths-help" })),
+        el("div", { class: "field" }, el("label", { for: "diff" }, "The change, as a unified diff"), el("small", { id: "diff-help" }, "GitHub shows this when you add .diff to a pull request address."),
+          el("textarea", { id: "diff", name: "diff", rows: "8", class: "mono", required: true, "aria-describedby": "diff-help" })),
+        el("button", { type: "submit" }, "Check this change"))))];
+    if (item) {
+      const r = item.record, blocked = r.decision.outcome === "blocked", v = r.verification;
+      steps.push(
+        el("li", null, el("h2", { id: "review-title", tabindex: "-1" }, "Read the change"),
+          facts([["Task", r.goal], ["May touch", r.facts.scope.join(", ") || "Nothing listed"], ["Source", item.source]]), diffBlock(item.diff),
+          item.diff_masked && p("Text that looks like a secret is hidden here. The saved file is exact and may contain it.")),
+        el("li", null, el("h2", null, "See what was checked"), p(r.facts.error ? "Kelinix could not apply this change, so most checks did not run. No code was run."
+            : "Kelinix applied the change to a copy in memory and scanned it again. No code was run."),
+          table("Checks on this change", ["Check", "Result", "Detail"], checkRows(r)),
+          r.facts.resolved.length > 0 && p("No longer detected after the change: ", r.facts.resolved.map((x) => `${x.rule_id} at ${x.path}:${x.line}`).join(", "), ".")),
+        el("li", null, el("h2", null, "Read the policy result"),
+          blocked ? note("bad", el("p", null, el("strong", null, "Blocked. "), "This change cannot be approved here."), list(r.decision.blocking_reasons))
+            : note("ok", el("p", null, el("strong", null, "Ready for a person to review. "), "Policy found no reason to block it. That is not an approval.")),
+          r.decision.reviewer_notes.length > 0 && [el("h3", null, "Also look at"), list(r.decision.reviewer_notes)]),
+        el("li", null, el("h2", null, "Know what was not checked"), list(v.not_checked)),
+        el("li", null, el("h2", null, "Decide"), decision(it, item, blocked)),
+        el("li", { class: "planned" }, el("h2", null, "Release it yourself ", tag("planned", "Outside Kelinix")),
+          p("Kelinix stops at the decision. Apply an approved change through your own pull request, tests, gradual release and rollback plan."),
+          item.saved_as && p("The exact change is saved at ", el("code", null, item.saved_as), "."),
+          !item.diff_masked && el("div", { class: "actions" }, button("Download the change", () => save("change.diff", item.diff), "second"))));
+    }
+    return [head, el("ol", { class: "steps" }, steps)];
+  }
+  function decision(it, item, blocked) {
+    if (item.decision) {
+      const d = item.decision;
+      return note(d.decision === "approve" ? "ok" : "bad", el("p", null, el("strong", null, d.decision === "approve" ? "Approved" : "Rejected"), ` by ${d.reviewer}: ${d.reason}`),
+        el("p", null, `Kelinix has not changed the project. ${d.next_step}`));
+    }
+    if (SNAPSHOT) return p("Decisions are switched off in the saved demo. Run run_ui.py to record one.");
+    const send = (choice) => {
+      const form = $("decide");
+      if (!form.reportValidity()) return;
+      call("decide", { project: it.id, review: item.id, decision: choice, reviewer: form.reviewer.value, reason: form.reason.value, read_diff: form.read.checked },
+        () => { render("review-title"); $("decision-box").scrollIntoView({ block: "center" }); say("Decision recorded. The project was not changed."); });
+    };
+    return el("form", { id: "decide", onsubmit: (e) => e.preventDefault() },
+      el("div", { class: "field" }, el("label", { for: "reviewer" }, "Your name"), el("small", { id: "name-help" }, "Saved with the decision. Kelinix does not verify it."),
+        el("input", { type: "text", id: "reviewer", name: "reviewer", required: true, maxlength: "200", autocomplete: "name", "aria-describedby": "name-help" })),
+      el("div", { class: "field" }, el("label", { for: "reason" }, "Reason"), el("input", { type: "text", id: "reason", name: "reason", required: true, maxlength: "2000" })),
+      el("label", { class: "choice" }, el("input", { type: "checkbox", name: "read", required: true }), el("span", null, "I read the whole change")),
+      blocked && p("Policy blocked this change, so only rejection is available."),
+      el("div", { class: "actions" }, !blocked && button("Approve", () => send("approve")), button("Reject", () => send("reject"), "second")));
+  }
+
+  function accuracyView() {
+    const e = state.evaluation, pct = (x) => (x === null ? "n/a" : `${Math.round(x * 100)}%`);
+    const range = (x) => (x ? ` (likely ${pct(x[0])} to ${pct(x[1])})` : "");
+    const names = { kelinix_poc: "This proof of concept", lexical_baseline_reconstructed: "Earlier DEBUG rule, rebuilt from its description" };
+    const rows = (set) => Object.entries(set).filter(([, v]) => v && v.tp !== undefined).map(([k, v]) => [names[k] || k,
+      `${v.tp} of ${v.tp + v.fn}`, `${v.fp} of ${v.fp + v.tn}`, pct(v.precision) + range(v.precision_95ci), pct(v.recall) + range(v.recall_95ci)]);
+    const heads = ["Tool", "Problems found", "False alarms", "Precision", "Recall"];
+    return [el("h1", { tabindex: "-1" }, "Accuracy"),
+      p("Runs the rules on 53 small labeled snippets that come with this project."),
+      note("", p(el("strong", null, "Do not use these numbers to judge real-world accuracy. "), "The same author wrote the rules and the snippets, and there are few of them.")),
+      el("div", { class: "actions" }, button(e ? "Measure again" : "Measure", () => call("evaluate", {}, () => { render(); say("Measurement finished."); }), "", only)),
+      e && [el("h2", null, "DEBUG snippets only"), table(plural(e.debug_rule_only.cases, "snippet"), heads, rows(e.debug_rule_only)),
+        el("h2", null, "All rule types in the test set"), table(plural(e.all_python_categories.cases, "snippet"), heads, rows(e.all_python_categories)),
+        el("h2", null, "Problems it missed"), list(e.all_python_categories.kelinix_poc.missed), p("Look these up by name in eval/cases.json."),
+        p("Precision is the share of alerts that were right. Recall is the share of problems that were found. The ranges are 95% intervals.")]];
+  }
+
+  function visionView() {
+    const c = CONTENT;
+    return [el("h1", { tabindex: "-1" }, "Built and planned"),
+      p("Solid edges mean something works today. Dashed edges mean it does not exist yet."),
+      p(tag("built"), " ", tag("part"), " ", tag("planned")),
+      el("h2", null, "The full journey"),
+      table("Each step today and in the plan", ["Step", "State", "Works today", "Planned"], c.journey.map((j) => [el("strong", null, j.name), tag(j.state), j.today, j.next])),
+      el("h2", null, "How verification would work"),
+      p("Steps 1 to 3 run today. Steps 4 to 7 would add real test runs."),
+      el("ol", { class: "steps small" }, c.verification.map((s) => el("li", { class: s.state }, el("h3", null, s.title, " ", tag(s.state)), p(s.text)))),
+      el("h2", null, "How monitoring would work ", tag("planned")),
+      el("div", { class: "planned-box" }, el("ol", null, c.monitoring.steps.map((s) => el("li", null, s))),
+        p(tag("sketch", "Made-up example"), " No monitoring data exists."),
+        table("Illustration of one finding over time", ["When", "Finding", "Status"], c.monitoring.example)),
+      el("h2", null, "How prompt optimization would work ", tag("planned")),
+      p("Prompt optimization means testing and improving the instructions given to an AI. It only makes sense once Kelinix uses AI, which it does not today."),
+      el("div", { class: "planned-box" }, el("ol", { class: "steps small" }, c.prompts.steps.map((s) => el("li", { class: "planned" }, el("h3", null, s.title), p(s.text)))),
+        el("h3", null, "Security limits"), list(c.prompts.risks), p("No scores are shown because no prompt has been tested.")),
+      el("h2", null, "Research behind these choices"),
+      p("These links open public websites. Kelinix never contacts them itself."),
+      el("ul", { class: "plain" }, c.sources.map(([name, url, why]) => el("li", null, el("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, name), `. ${why}`)))];
+  }
+
+  // Page frame --------------------------------------------------------------
+  const SCREENS = { project: projectView, findings: findingsView, coverage: coverageView,
+    changes: changesView, accuracy: accuracyView, vision: visionView };
+  function render(focusId) {
+    const it = project(), old = focusId && $(focusId), caret = old && old.selectionStart;
+    $("project").replaceChildren(...state.projects.map((x) => el("option", { value: x.id, selected: x === it }, x.name)));
+    $("nav").replaceChildren(...VIEWS.map(([id, name]) => el("li", null,
+      el("a", { href: `#${id}`, "aria-current": id === view ? "page" : null }, name))));
+    $("banner").replaceChildren(...(view === "vision" ? [el("strong", null, "Product vision. "), "This page mixes working and planned features. Each one is labeled."]
+      : view === "accuracy" ? [el("strong", null, "Test data. "), "Small snippets written for this project."]
+        : imported ? [el("strong", null, "Imported file. "), `${imported.name} was not scanned in this session.`]
+          : it.demo ? [el("strong", null, "Demo data. "), "This sample app is made up and has deliberate problems. The scan results are real output."]
+            : [el("strong", null, "Your project. "), "Kelinix reads it and never changes it."]),
+    ...(SNAPSHOT ? [` Saved demo from ${SNAPSHOT.created}. Scanning and decisions are switched off.`] : []));
+    const main = $("main");
+    main.replaceChildren(...SCREENS[view]().flat(3).filter(Boolean));
+    document.title = `${VIEWS.find((v) => v[0] === view)[1]} - Kelinix`;
+    const next = focusId && $(focusId);
+    if (next) {
+      next.focus();
+      if (caret !== null && caret !== undefined && next.setSelectionRange) next.setSelectionRange(caret, caret);
+    }
+  }
+  function go(name) {
+    if (location.hash === `#${name}`) { view = name; show(); } else location.hash = name;
+  }
+  function show() {
+    render();
+    window.scrollTo(0, 0);
+    const title = document.querySelector("main h1");
+    if (title) title.focus({ preventScroll: true });
+  }
+  window.addEventListener("hashchange", () => {
+    const name = location.hash.slice(1);
+    if (SCREENS[name]) { view = name; $("status").textContent = ""; show(); }
+  });
+  $("skip").addEventListener("click", (e) => { e.preventDefault(); $("main").focus(); });
+  $("project").addEventListener("change", (e) => {
+    projectId = e.target.value; imported = null; picked = ""; openReview = "";
+    render();
+    say(`Now showing ${project().name}.`);
+  });
+  $("stop").addEventListener("click", () => {
+    if (!window.confirm("Stop Kelinix? Results already saved in the output folder are kept.")) return;
+    call("stop", {}, () => {
+      document.querySelector(".shell").replaceChildren(el("main", null, el("h1", null, "Kelinix has stopped"), p("You can close this tab. To start again, run run_ui.py.")));
+    });
+  });
+
+  const given = /^#token=([\w-]+)$/.exec(location.hash);
+  try {
+    if (given) sessionStorage.setItem("kelinix-token", given[1]);
+    token = sessionStorage.getItem("kelinix-token") || "";
+  } catch { token = given ? given[1] : ""; }
+  if (given) history.replaceState(null, "", "/#project");
+  const first = location.hash.slice(1);
+  if (SCREENS[first]) view = first;
+  if (SNAPSHOT) { $("stop").hidden = true; render(); } else call("state", null, () => { $("status").textContent = ""; render(); });
+})();
+</script>
+</body>
+</html>

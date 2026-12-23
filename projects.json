@@ -1,0 +1,28 @@
+{
+  "projects": [
+    {
+      "id": "sample-web-app",
+      "name": "Sample web app",
+      "path": "samples/vulnerable_app",
+      "demo": true,
+      "authorized_by": "Kelinix demo (sample included with this project)",
+      "authorized_on": "2026-12-22",
+      "policy": "samples/policy.json",
+      "changes": [
+        {"id": "focused", "name": "Adds the health endpoint and nothing else", "diff": "samples/changes/focused.diff", "intent": "samples/changes/intent.json"},
+        {"id": "overreaching", "name": "Adds the endpoint plus unrelated edits", "diff": "samples/changes/overreaching.diff", "intent": "samples/changes/intent.json"},
+        {"id": "path_escape", "name": "Tries to write outside the project", "diff": "samples/changes/path_escape.diff", "intent": "samples/changes/intent.json"}
+      ]
+    },
+    {
+      "id": "sample-appointments",
+      "name": "Sample appointments app",
+      "path": "samples/mixed_app",
+      "demo": true,
+      "authorized_by": "Kelinix demo (sample included with this project)",
+      "authorized_on": "2026-12-22",
+      "policy": "samples/policy.json",
+      "changes": []
+    }
+  ]
+}

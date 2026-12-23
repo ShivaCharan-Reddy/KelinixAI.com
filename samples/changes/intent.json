@@ -1,0 +1,4 @@
+{
+  "goal": "Add a /health endpoint",
+  "allowed_paths": ["app.py"]
+}

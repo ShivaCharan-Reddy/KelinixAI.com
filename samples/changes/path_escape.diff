@@ -1,0 +1,4 @@
+--- /dev/null
++++ b/../outside.txt
+@@ -0,0 +1 @@
++should never be written

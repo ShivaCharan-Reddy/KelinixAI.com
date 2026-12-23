@@ -1,0 +1,376 @@
+{
+ "about": "Hand-written cases. Labels reflect the author's judgement; several are deliberately hard. Replace or extend with independently labelled code before trusting any score.",
+ "cases": [
+  {
+   "id": "debug_p01",
+   "category": "debug",
+   "vulnerable": true,
+   "note": "Django-style setting",
+   "code": "DEBUG = True\n"
+  },
+  {
+   "id": "debug_p02",
+   "category": "debug",
+   "vulnerable": true,
+   "note": "Class-based config",
+   "code": "class Dev:\n    DEBUG = True\n"
+  },
+  {
+   "id": "debug_p03",
+   "category": "debug",
+   "vulnerable": true,
+   "note": "Type-annotated setting",
+   "code": "DEBUG: bool = True\n"
+  },
+  {
+   "id": "debug_p04",
+   "category": "debug",
+   "vulnerable": true,
+   "note": "Flask run argument",
+   "code": "from flask import Flask\napp = Flask(__name__)\napp.run(debug=True)\n"
+  },
+  {
+   "id": "debug_p05",
+   "category": "debug",
+   "vulnerable": true,
+   "note": "Flask config key",
+   "code": "from flask import Flask\napp = Flask(__name__)\napp.config['DEBUG'] = True\n"
+  },
+  {
+   "id": "debug_p06",
+   "category": "debug",
+   "vulnerable": true,
+   "note": "Flask attribute",
+   "code": "from flask import Flask\napp = Flask(__name__)\napp.debug = True\n"
+  },
+  {
+   "id": "debug_p07",
+   "category": "debug",
+   "vulnerable": true,
+   "note": "Unsafe default when the variable is missing",
+   "code": "import os\nDEBUG = os.environ.get('DEBUG', True)\n"
+  },
+  {
+   "id": "debug_p08",
+   "category": "debug",
+   "vulnerable": true,
+   "note": "Config update call",
+   "code": "from flask import Flask\napp = Flask(__name__)\napp.config.update(DEBUG=True)\n"
+  },
+  {
+   "id": "debug_p09",
+   "category": "debug",
+   "vulnerable": true,
+   "note": "Value passed through a variable",
+   "code": "from flask import Flask\nENABLED = True\napp = Flask(__name__)\napp.run(debug=ENABLED)\n"
+  },
+  {
+   "id": "debug_p10",
+   "category": "debug",
+   "vulnerable": true,
+   "note": "Call split over lines",
+   "code": "from flask import Flask\napp = Flask(__name__)\napp.run(\n    host='0.0.0.0',\n    debug=True,\n)\n"
+  },
+  {
+   "id": "debug_n01",
+   "category": "debug",
+   "vulnerable": false,
+   "note": "Off",
+   "code": "DEBUG = False\n"
+  },
+  {
+   "id": "debug_n02",
+   "category": "debug",
+   "vulnerable": false,
+   "note": "Commented out",
+   "code": "# DEBUG = True\nDEBUG = False\n"
+  },
+  {
+   "id": "debug_n03",
+   "category": "debug",
+   "vulnerable": false,
+   "note": "Text inside a docstring",
+   "code": "\"\"\"Never ship this:\n\nDEBUG = True\n\"\"\"\nDEBUG = False\n"
+  },
+  {
+   "id": "debug_n04",
+   "category": "debug",
+   "vulnerable": false,
+   "note": "asyncio debug, not a web debug page",
+   "code": "import asyncio\nasync def main():\n    pass\nasyncio.run(main(), debug=True)\n"
+  },
+  {
+   "id": "debug_n05",
+   "category": "debug",
+   "vulnerable": false,
+   "note": "Off unless requested",
+   "code": "import os\nDEBUG = os.environ.get('DEBUG') == '1'\n"
+  },
+  {
+   "id": "debug_n06",
+   "category": "debug",
+   "vulnerable": false,
+   "note": "Text inside a string",
+   "code": "HELP = '''\nDEBUG = True\n'''\n"
+  },
+  {
+   "id": "debug_n07",
+   "category": "debug",
+   "vulnerable": false,
+   "note": "Unrelated object state",
+   "code": "class Tracer:\n    def on(self):\n        self.debug = True\n"
+  },
+  {
+   "id": "debug_n08",
+   "category": "debug",
+   "vulnerable": false,
+   "note": "Similar name",
+   "code": "DEBUG_TOOLBAR = True\nDEBUG = False\n"
+  },
+  {
+   "id": "debug_n09",
+   "category": "debug",
+   "vulnerable": false,
+   "note": "Logging level",
+   "code": "import logging\nlevel = logging.DEBUG\n"
+  },
+  {
+   "id": "debug_n10",
+   "category": "debug",
+   "vulnerable": false,
+   "note": "Overwritten straight away; needs value tracking",
+   "code": "DEBUG = True\nDEBUG = False\n"
+  },
+  {
+   "id": "shell_p01",
+   "category": "shell",
+   "vulnerable": true,
+   "note": "Joined string",
+   "code": "import subprocess\ndef go(name):\n    subprocess.run('ls ' + name, shell=True)\n"
+  },
+  {
+   "id": "shell_p02",
+   "category": "shell",
+   "vulnerable": true,
+   "note": "Formatted string",
+   "code": "import os\ndef go(name):\n    os.system(f'ping {name}')\n"
+  },
+  {
+   "id": "shell_p03",
+   "category": "shell",
+   "vulnerable": true,
+   "note": "Renamed import",
+   "code": "from subprocess import check_output as co\ndef go(name):\n    return co(f'cat {name}', shell=True)\n"
+  },
+  {
+   "id": "shell_p04",
+   "category": "shell",
+   "vulnerable": true,
+   "note": "Option hidden in a dictionary",
+   "code": "import subprocess\ndef go(name):\n    opts = {'shell': True}\n    subprocess.run('ls ' + name, **opts)\n"
+  },
+  {
+   "id": "shell_n01",
+   "category": "shell",
+   "vulnerable": false,
+   "note": "Argument list",
+   "code": "import subprocess\ndef go(name):\n    subprocess.run(['ls', name])\n"
+  },
+  {
+   "id": "shell_n02",
+   "category": "shell",
+   "vulnerable": false,
+   "note": "Fixed command, no input",
+   "code": "import subprocess\nsubprocess.run('ls -l', shell=True)\n"
+  },
+  {
+   "id": "shell_n03",
+   "category": "shell",
+   "vulnerable": false,
+   "note": "Input is quoted",
+   "code": "import subprocess, shlex\ndef go(name):\n    subprocess.run('ls ' + shlex.quote(name), shell=True)\n"
+  },
+  {
+   "id": "shell_n04",
+   "category": "shell",
+   "vulnerable": false,
+   "note": "Shell explicitly off",
+   "code": "import subprocess\ndef go(name):\n    subprocess.run(['ls', name], shell=False)\n"
+  },
+  {
+   "id": "eval_p01",
+   "category": "eval",
+   "vulnerable": true,
+   "note": "Direct eval",
+   "code": "def go(x):\n    return eval(x)\n"
+  },
+  {
+   "id": "eval_p02",
+   "category": "eval",
+   "vulnerable": true,
+   "note": "Direct exec",
+   "code": "def go(x):\n    exec(x)\n"
+  },
+  {
+   "id": "eval_p03",
+   "category": "eval",
+   "vulnerable": true,
+   "note": "Renamed eval",
+   "code": "run = eval\ndef go(x):\n    return run(x)\n"
+  },
+  {
+   "id": "eval_n01",
+   "category": "eval",
+   "vulnerable": false,
+   "note": "Safe parser",
+   "code": "import ast\ndef go(x):\n    return ast.literal_eval(x)\n"
+  },
+  {
+   "id": "eval_n02",
+   "category": "eval",
+   "vulnerable": false,
+   "note": "Method that shares the name",
+   "code": "def go(model):\n    model.eval()\n"
+  },
+  {
+   "id": "eval_n03",
+   "category": "eval",
+   "vulnerable": false,
+   "note": "Fixed text",
+   "code": "X = eval('1 + 1')\n"
+  },
+  {
+   "id": "yaml_p01",
+   "category": "yaml",
+   "vulnerable": true,
+   "note": "Unsafe loader",
+   "code": "import yaml\ndef go(s):\n    return yaml.load(s, Loader=yaml.Loader)\n"
+  },
+  {
+   "id": "yaml_p02",
+   "category": "yaml",
+   "vulnerable": true,
+   "note": "Unsafe helper",
+   "code": "import yaml\ndef go(s):\n    return yaml.unsafe_load(s)\n"
+  },
+  {
+   "id": "yaml_n01",
+   "category": "yaml",
+   "vulnerable": false,
+   "note": "Safe helper",
+   "code": "import yaml\ndef go(s):\n    return yaml.safe_load(s)\n"
+  },
+  {
+   "id": "yaml_n02",
+   "category": "yaml",
+   "vulnerable": false,
+   "note": "Safe loader",
+   "code": "import yaml\ndef go(s):\n    return yaml.load(s, Loader=yaml.SafeLoader)\n"
+  },
+  {
+   "id": "pickle_p01",
+   "category": "pickle",
+   "vulnerable": true,
+   "note": "Data from a request",
+   "code": "import pickle\ndef go(request):\n    return pickle.loads(request.data)\n"
+  },
+  {
+   "id": "pickle_n01",
+   "category": "pickle",
+   "vulnerable": false,
+   "note": "Writing only",
+   "code": "import pickle\ndef go(x):\n    return pickle.dumps(x)\n"
+  },
+  {
+   "id": "pickle_n02",
+   "category": "pickle",
+   "vulnerable": false,
+   "note": "Loads data it just made",
+   "code": "import pickle\ndef copy(x):\n    return pickle.loads(pickle.dumps(x))\n"
+  },
+  {
+   "id": "tls_p01",
+   "category": "tls",
+   "vulnerable": true,
+   "note": "Check disabled",
+   "code": "import requests\nrequests.get('https://example.com', verify=False, timeout=5)\n"
+  },
+  {
+   "id": "tls_p02",
+   "category": "tls",
+   "vulnerable": true,
+   "note": "Disabled on the session",
+   "code": "import requests\ns = requests.Session()\ns.verify = False\n"
+  },
+  {
+   "id": "tls_p03",
+   "category": "tls",
+   "vulnerable": true,
+   "note": "Unverified context",
+   "code": "import ssl\nctx = ssl._create_unverified_context()\n"
+  },
+  {
+   "id": "tls_n01",
+   "category": "tls",
+   "vulnerable": false,
+   "note": "Private CA",
+   "code": "import requests\nrequests.get('https://example.com', verify='/etc/ca.pem', timeout=5)\n"
+  },
+  {
+   "id": "tls_n02",
+   "category": "tls",
+   "vulnerable": false,
+   "note": "Unrelated argument with the same name",
+   "code": "import jwt\ndef go(t):\n    return check(t, verify=False)\ndef check(t, verify):\n    return t\n"
+  },
+  {
+   "id": "secret_p01",
+   "category": "secret",
+   "vulnerable": true,
+   "note": "Hard-coded password",
+   "code": "password = 'S3rious-Pass-91'\n"
+  },
+  {
+   "id": "secret_p02",
+   "category": "secret",
+   "vulnerable": true,
+   "note": "Key-shaped text (AWS documentation sample)",
+   "code": "AWS = 'AKIAIOSFODNN7EXAMPLE'\n"
+  },
+  {
+   "id": "secret_p03",
+   "category": "secret",
+   "vulnerable": true,
+   "note": "Password inside a URL",
+   "code": "DSN = 'postgres://svc:Winter2026x@db/app'\n"
+  },
+  {
+   "id": "secret_n01",
+   "category": "secret",
+   "vulnerable": false,
+   "note": "Read from the environment",
+   "code": "import os\npassword = os.environ['DB_PASSWORD']\n"
+  },
+  {
+   "id": "secret_n02",
+   "category": "secret",
+   "vulnerable": false,
+   "note": "Placeholder",
+   "code": "password = 'changeme-example'\n"
+  },
+  {
+   "id": "secret_n03",
+   "category": "secret",
+   "vulnerable": false,
+   "note": "Address, not a secret",
+   "code": "token_url = 'https://example.com/oauth'\n"
+  },
+  {
+   "id": "secret_n04",
+   "category": "secret",
+   "vulnerable": false,
+   "note": "Interface text key",
+   "code": "password_label = 'Enter your password'\nsecret = 'settings.page.title'\n"
+  }
+ ]
+}

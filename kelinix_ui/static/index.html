@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kelinix</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<a class="skip" href="#main" id="skip">Skip to main content</a>
+<div class="shell">
+  <header class="side">
+    <p class="brand">Kelinix <span>proof of concept</span></p>
+    <label for="project">Project</label>
+    <select id="project"></select>
+    <nav aria-label="Main"><ul id="nav"></ul></nav>
+    <p class="side-note">Runs on this computer. Nothing is uploaded.</p>
+    <button type="button" id="stop" class="quiet">Stop Kelinix</button>
+  </header>
+  <div class="page">
+    <div id="banner" class="banner"></div>
+    <main id="main" tabindex="-1"></main>
+  </div>
+</div>
+<div id="status" class="status" role="status" aria-live="polite"></div>
+<noscript>Kelinix needs JavaScript to show this page.</noscript>
+<script src="/content.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
